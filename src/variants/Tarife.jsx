@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { content } from '../data'
 import Icon from '../components/Icon'
 import { goTo, sections, useSectionRoutes } from '../router'
@@ -13,23 +13,90 @@ function routeStops(c) {
   })
 }
 
-const ankaraTime = (locale) =>
-  new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(
-    new Date(),
-  )
+const locales = { tr: 'tr-TR', en: 'en-US' }
 
-function AnkaraClock({ locale, title }) {
-  const [time, setTime] = useState(() => ankaraTime(locale))
-  useEffect(() => {
-    const tick = () => setTime(ankaraTime(locale))
-    tick()
-    const id = setInterval(tick, 15000)
-    return () => clearInterval(id)
-  }, [locale])
+// "2026-06" -> "Haz 2026" / "Jun 2026". UTC keeps the month from shifting with the visitor's time zone.
+function monthLabel(iso, lang, withYear = true) {
+  const [y, m] = iso.split('-').map(Number)
+  return new Intl.DateTimeFormat(locales[lang], {
+    month: 'short',
+    ...(withYear && { year: 'numeric' }),
+    timeZone: 'UTC',
+  }).format(Date.UTC(y, m - 1, 1))
+}
+
+// One month, or a range whose start drops the year when both ends share it ("Haz – Tem 2026").
+function MonthRange({ start, end, lang }) {
+  if (!end) return <time dateTime={start}>{monthLabel(start, lang)}</time>
+  const sameYear = start.slice(0, 4) === end.slice(0, 4)
   return (
-    <span className="t-clock" title={title}>
-      <i aria-hidden="true" />
-      Ankara {time}
+    <>
+      <time dateTime={start}>{monthLabel(start, lang, !sameYear)}</time> –{' '}
+      <time dateTime={end}>{monthLabel(end, lang)}</time>
+    </>
+  )
+}
+
+// Today's date as YYYY-MM-DD in the visitor's own calendar day.
+const todayIso = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// Last-resort copy for browsers without the async Clipboard API (or outside a secure context).
+function legacyCopy(text) {
+  const field = document.createElement('textarea')
+  field.value = text
+  field.setAttribute('readonly', '')
+  field.style.position = 'fixed'
+  field.style.opacity = '0'
+  document.body.appendChild(field)
+  field.select()
+  let ok
+  try {
+    ok = document.execCommand('copy')
+  } catch {
+    ok = false
+  }
+  field.remove()
+  return ok
+}
+
+// Copy state: 'idle' | 'done' | 'failed'; it resets after a few seconds so the button reads as ready again.
+function useCopy(text) {
+  const [state, setState] = useState('idle')
+  const timer = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const copy = async () => {
+    let ok
+    try {
+      await navigator.clipboard.writeText(text)
+      ok = true
+    } catch {
+      ok = legacyCopy(text)
+    }
+    setState(ok ? 'done' : 'failed')
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setState('idle'), ok ? 2500 : 5000)
+  }
+  return [state, copy]
+}
+
+// Project screenshot; the slot disappears if the file is missing, so no broken frame or placeholder ships.
+function ProjectShot({ shot, alt }) {
+  const [missing, setMissing] = useState(false)
+  if (missing) return null
+  return (
+    <span className="t-shot">
+      <img
+        src={shot.src}
+        width={shot.width}
+        height={shot.height}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        onError={() => setMissing(true)}
+      />
     </span>
   )
 }
@@ -59,6 +126,10 @@ function useLang() {
     document.documentElement.lang = lang
     document.title = meta.title
     document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description)
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', meta.title)
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', meta.description)
+    document.querySelector('meta[property="og:locale"]')?.setAttribute('content', lang === 'en' ? 'en_US' : 'tr_TR')
+    document.querySelector('meta[property="og:locale:alternate"]')?.setAttribute('content', lang === 'en' ? 'tr_TR' : 'en_US')
   }, [lang])
   const toggle = () => {
     const next = lang === 'tr' ? 'en' : 'tr'
@@ -75,32 +146,42 @@ function useLang() {
 export default function Tarife() {
   const [theme, toggleTheme] = useTheme()
   const [lang, toggleLang] = useLang()
-  useSectionRoutes()
+  const active = useSectionRoutes()
   const dark = theme === 'dark'
   const c = content[lang]
   const { profile, skills, experience, projects, certificates, languages, ui } = c
   const stops = routeStops(c)
+  const [copyState, copyEmail] = useCopy(profile.email)
   return (
     <div className={`t-root${dark ? ' t-dark' : ''}`}>
       <header className="t-bar">
         <a href="/" onClick={(e) => goTo(e, '')} className="t-bar-name">Servet Demir</a>
         <nav>
           {Object.entries(ui.nav).map(([slug, label]) => (
-            <a key={slug} href={`/${slug}`} onClick={(e) => goTo(e, slug)}>
+            <a
+              key={slug}
+              href={`/${slug}`}
+              onClick={(e) => goTo(e, slug)}
+              className={slug === 'projects' || slug === 'contact' ? undefined : 't-nav-extra'}
+              aria-current={active === slug ? 'location' : undefined}
+            >
               {label}
             </a>
           ))}
         </nav>
-        <AnkaraClock locale={ui.locale} title={ui.clockTitle} />
         <button
           type="button"
           className="t-lang"
           onClick={toggleLang}
-          aria-label={ui.otherLang}
           title={ui.otherLang}
         >
+          {/* Accessible name = visible "TR EN" plus the action, so voice users can say what they see (WCAG 2.5.3). */}
           <span className={lang === 'tr' ? 'is-on' : ''}>TR</span>
           <span className={lang === 'en' ? 'is-on' : ''}>EN</span>
+          <span className="t-sr" lang={lang === 'tr' ? 'en' : 'tr'}>
+            {' '}
+            {ui.otherLang}
+          </span>
         </button>
         <button
           type="button"
@@ -118,7 +199,14 @@ export default function Tarife() {
           <div className="t-hero-text">
             <h1>
               Servet Demir
-              <span>{profile.role}</span>
+              <span>
+                {profile.role.split(' · ').map((part, i) => (
+                  <Fragment key={part}>
+                    {i > 0 && <span className="t-sr"> · </span>}
+                    <span className="t-role-part">{part}</span>
+                  </Fragment>
+                ))}
+              </span>
             </h1>
             <p>{profile.about}</p>
             <div className="t-actions">
@@ -131,15 +219,15 @@ export default function Tarife() {
             </div>
           </div>
 
-          <div className="t-route" aria-label={ui.routeLabel}>
+          <section className="t-route" aria-label={ui.routeLabel}>
             <div className="t-route-head">
               <strong>{ui.route}</strong>
               <span>{profile.location}</span>
             </div>
             <ol>
               {stops.map((s) => (
-                <li key={s.when} className={s.now ? 'is-now' : ''}>
-                  <time>{s.when}</time>
+                <li key={s.date || 'now'} className={s.now ? 'is-now' : ''}>
+                  <time dateTime={s.date || todayIso()}>{s.date ? monthLabel(s.date, lang) : s.when}</time>
                   <span className="t-stop" aria-hidden="true" />
                   <div>
                     <strong>{s.what}</strong>
@@ -148,47 +236,60 @@ export default function Tarife() {
                 </li>
               ))}
             </ol>
-          </div>
+          </section>
         </section>
 
         <section className="t-sec" id={sections.projects}>
           <div className="t-sec-head">
-            <h2>{ui.nav.projects}</h2>
-            <a href={profile.github} target="_blank" rel="noreferrer">
-              <Icon name="github" size={15} /> {ui.allRepos}
+            <h2 id="t-projects-title">{ui.nav.projects}</h2>
+            <a href={profile.github} target="_blank" rel="noreferrer" className="t-allrepos">
+              <Icon name="github" size={16} /> {ui.allRepos} <Icon name="arrow" size={15} />
             </a>
           </div>
-          <div className="t-board">
-            <div className="t-board-row t-board-th" aria-hidden="true">
-              <span>{ui.colRepo}</span>
-              <span>{ui.colProject}</span>
-              <span>{ui.colTech}</span>
-              <span />
+          {/* A table to assistive tech, a grid on screen. Only the title is a link; its ::after stretches over the row. */}
+          <div className="t-board" role="table" aria-labelledby="t-projects-title">
+            <div className="t-board-row t-board-th" role="row">
+              <span role="columnheader">{ui.colRepo}</span>
+              <span role="columnheader">{ui.colProject}</span>
+              <span role="columnheader" className="t-th-tech">{ui.colTech}</span>
+              <span role="columnheader">
+                <span className="t-sr">{ui.colLink}</span>
+              </span>
             </div>
             {projects.map((p) => (
-              <a key={p.repo} href={p.url} target="_blank" rel="noreferrer" className="t-board-row">
-                <span className="t-repo">
+              <div key={p.repo} className="t-board-row t-board-item" role="row">
+                <span className="t-repo" role="cell">
                   {p.repo}
                   <em>{p.lang}</em>
                 </span>
-                <span className="t-proj">
-                  <strong>{p.name}</strong>
+                <span className="t-proj" role="cell">
+                  <h3>
+                    <a href={p.url} target="_blank" rel="noreferrer" className="t-proj-link">
+                      {p.name}
+                    </a>
+                  </h3>
                   {p.summary}
                   <ul>
                     {p.highlights.map((h) => (
                       <li key={h}>{h}</li>
                     ))}
                   </ul>
+                  {p.endpoint && (
+                    <code className="t-endpoint">
+                      <b>{p.endpoint.method}</b> {p.endpoint.path}
+                    </code>
+                  )}
+                  {p.shot && <ProjectShot shot={p.shot} alt={p.shotAlt} />}
                 </span>
-                <span className="t-tech">
+                <span className="t-tech" role="cell">
                   {p.stack.map((s) => (
                     <em key={s}>{s}</em>
                   ))}
                 </span>
-                <span className="t-go">
+                <span className="t-go" role="cell">
                   <Icon name="external" size={18} />
                 </span>
-              </a>
+              </div>
             ))}
           </div>
         </section>
@@ -200,7 +301,9 @@ export default function Tarife() {
           <div className="t-exp">
             {experience.map((e) => (
               <article key={e.company}>
-                <time>{e.dates}</time>
+                <p className="t-exp-when">
+                  <MonthRange start={e.start} end={e.end} lang={lang} />
+                </p>
                 <div>
                   <h3>{e.company}</h3>
                   <p className="t-exp-role">{e.role}</p>
@@ -268,9 +371,23 @@ export default function Tarife() {
         <div className="t-wrap t-foot-inner">
           <div>
             <h2>{ui.contactTitle}</h2>
-            <a href={`mailto:${profile.email}`} className="t-mail">
-              <Icon name="mail" size={18} /> {profile.email}
-            </a>
+            <div className="t-mail-row">
+              <a href={`mailto:${profile.email}`} className="t-mail" id="t-mail">
+                <Icon name="mail" size={18} /> {profile.email}
+              </a>
+              <button
+                type="button"
+                className={`t-copy-btn${copyState === 'idle' ? '' : ` is-${copyState}`}`}
+                onClick={copyEmail}
+                aria-describedby="t-mail"
+              >
+                <Icon name={copyState === 'done' ? 'check' : 'copy'} size={16} />
+                {copyState === 'done' ? ui.copied : copyState === 'failed' ? ui.copyFailed : ui.copyEmail}
+              </button>
+              <span className="t-sr" role="status">
+                {copyState === 'done' ? ui.copiedStatus : copyState === 'failed' ? ui.copyFailedStatus : ''}
+              </span>
+            </div>
           </div>
           <ul className="t-foot-links">
             <li>

@@ -3,7 +3,6 @@
 
 const shared = {
   name: 'Servet Demir',
-  role: 'Full-Stack Developer',
   email: 'demirservet586@gmail.com',
   github: 'https://github.com/Servet-Demir',
   githubHandle: 'Servet-Demir',
@@ -21,12 +20,20 @@ const certUrls = {
   genai: 'https://www.coursera.org/account/accomplishments/verify/KJCAG4N072C6',
 }
 
+// ISO months behind every date label; the labels are formatted per language at render time.
+const dates = {
+  issd: { start: '2026-06', end: '2026-07' },
+  ipb: { start: '2026-01' },
+}
+
 const repos = {
   api: {
     repo: 'PTS-api',
     url: 'https://github.com/Servet-Demir/PTS-api',
     lang: 'Java',
     stack: ['Spring Boot', 'PostgreSQL', 'JPA/Hibernate', 'Lombok', 'Postman'],
+    // Real mapping from MaasHesabiController (@RequestMapping("/rest/api/maas") + @PostMapping("/hesapla/{personelId}")).
+    endpoint: { method: 'POST', path: '/rest/api/maas/hesapla/{personelId}?donem=YYYY-MM-DD' },
   },
   ui: {
     repo: 'PTS-ui',
@@ -45,6 +52,7 @@ const tr = {
   profile: {
     ...shared,
     title: 'Yazılım Mühendisliği Öğrencisi',
+    role: 'Yazılım Mühendisliği öğrencisi · Full-stack staj arıyor',
     location: 'Ankara, Türkiye',
     about:
       'Full-stack web geliştirmeye odaklanan, 3,60/4,00 not ortalamasına sahip 3. sınıf Yazılım Mühendisliği öğrencisiyim. Java/Spring Boot ve PostgreSQL ile REST API, React/Vite ile arayüz geliştirme konularında staj ve proje deneyimim var.',
@@ -67,7 +75,7 @@ const tr = {
     {
       company: 'ISSD Bilişim A.Ş.',
       role: 'Yazılım Mühendisliği Stajyeri',
-      dates: '01.06.2026 – 01.07.2026',
+      ...dates.issd,
       points: [
         "Staj projesi olarak Personel Takip Sistemi'ni Spring Boot REST API ve React/Vite ile uçtan uca geliştirdim.",
         'Katmanlı mimari, dependency injection ve loglama prensipleriyle REST endpointler yazdım; Git/GitHub ile sürüm kontrolü yaptım, endpointleri Postman ile test ettim.',
@@ -76,7 +84,7 @@ const tr = {
     {
       company: 'IPB Danışmanlık',
       role: 'İş Yeri Uygulaması',
-      dates: '05.01.2026 – 23.01.2026',
+      ...dates.ipb,
       points: [
         'Çevrimiçi bir eğitim platformunun kontrol sürecinde test verisi girişi, doğrulama ve raporlama yaptım.',
         'İstemci-sunucu, HTTP ve DNS konularını anlatan “Web Nasıl Çalışır?” sunumunu hazırlayıp sundum.',
@@ -112,9 +120,9 @@ const tr = {
   ],
   languages: [{ name: 'İngilizce', level: 'B2' }],
   route: [
-    { when: 'Eyl 2024', ref: 'education' },
-    { when: 'Oca 2026', ref: 1 },
-    { when: 'Haz 2026', ref: 0 },
+    { date: '2024-09', ref: 'education' },
+    { date: dates.ipb.start, ref: 1 },
+    { date: dates.issd.start, ref: 0 },
     { when: 'Bugün', what: '3. sınıf, GNO 3,60 / 4,00', note: 'Staj fırsatı arıyor', now: true },
   ],
   ui: {
@@ -131,11 +139,15 @@ const tr = {
     skills: 'Yetenekler',
     certificates: 'Sertifikalar',
     contactTitle: 'Bir sonraki durak sizin ekibiniz olabilir.',
-    clockTitle: 'Ankara saati',
     toLight: 'Açık temaya geç',
     toDark: 'Koyu temaya geç',
     otherLang: 'Switch to English',
-    locale: 'tr-TR',
+    colLink: 'Bağlantı',
+    copyEmail: 'Kopyala',
+    copied: 'Kopyalandı',
+    copiedStatus: 'E-posta adresi panoya kopyalandı',
+    copyFailed: 'Kopyalanamadı',
+    copyFailedStatus: 'E-posta adresi kopyalanamadı; adresi seçip elle kopyalayın',
   },
 }
 
@@ -148,6 +160,7 @@ const en = {
   profile: {
     ...shared,
     title: 'Software Engineering Student',
+    role: 'Software Engineering student · Seeking a full-stack internship',
     location: 'Ankara, Türkiye',
     about:
       "I'm a third-year Software Engineering student with a 3.60/4.00 GPA, focused on full-stack web development. I have internship and project experience building REST APIs with Java/Spring Boot and PostgreSQL, and user interfaces with React/Vite.",
@@ -170,7 +183,7 @@ const en = {
     {
       company: 'ISSD Bilişim A.Ş.',
       role: 'Software Engineering Intern',
-      dates: '01.06.2026 – 01.07.2026',
+      ...dates.issd,
       points: [
         'Built the Personnel Tracking System end to end as my internship project, with a Spring Boot REST API and a React/Vite front end.',
         'Wrote REST endpoints following layered architecture, dependency injection and logging principles; used Git/GitHub for version control and tested the endpoints with Postman.',
@@ -179,7 +192,7 @@ const en = {
     {
       company: 'IPB Danışmanlık',
       role: 'Workplace Practice',
-      dates: '05.01.2026 – 23.01.2026',
+      ...dates.ipb,
       points: [
         'Entered, validated and reported test data during the review process of an online learning platform.',
         'Prepared and presented “How Does the Web Work?”, covering client–server, HTTP and DNS.',
@@ -216,9 +229,9 @@ const en = {
   ],
   languages: [{ name: 'English', level: 'B2' }],
   route: [
-    { when: 'Sep 2024', ref: 'education' },
-    { when: 'Jan 2026', ref: 1 },
-    { when: 'Jun 2026', ref: 0 },
+    { date: '2024-09', ref: 'education' },
+    { date: dates.ipb.start, ref: 1 },
+    { date: dates.issd.start, ref: 0 },
     { when: 'Today', what: '3rd year, GPA 3.60 / 4.00', note: 'Looking for an internship', now: true },
   ],
   ui: {
@@ -235,11 +248,15 @@ const en = {
     skills: 'Skills',
     certificates: 'Certificates',
     contactTitle: 'Your team could be the next stop.',
-    clockTitle: 'Ankara time',
     toLight: 'Switch to light theme',
     toDark: 'Switch to dark theme',
     otherLang: 'Türkçeye geç',
-    locale: 'en-GB',
+    colLink: 'Link',
+    copyEmail: 'Copy',
+    copied: 'Copied',
+    copiedStatus: 'Email address copied to clipboard',
+    copyFailed: 'Copy failed',
+    copyFailedStatus: 'Could not copy the email address; select it and copy it manually',
   },
 }
 
