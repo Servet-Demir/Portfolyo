@@ -25,13 +25,18 @@
     />
     <meta name="theme-color" content="#ffffff" />
     <script>
-      // Apply the saved or system theme before first paint to avoid a flash.
+      // Apply the saved or system theme and language before first paint.
       try {
         var t = localStorage.getItem('theme')
         if (t !== 'light' && t !== 'dark') {
           t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         }
         document.documentElement.dataset.theme = t
+        var l = localStorage.getItem('lang')
+        if (l !== 'tr' && l !== 'en') {
+          l = (navigator.language || 'tr').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en'
+        }
+        document.documentElement.lang = l
       } catch (e) {
         document.documentElement.dataset.theme = 'light'
       }

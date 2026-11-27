@@ -1,29 +1,33 @@
 import { useEffect, useState } from 'react'
-import { profile, skills, education, experience, projects, certificates, languages } from '../data'
+import { content } from '../data'
 import Icon from '../components/Icon'
 import { goTo, sections, useSectionRoutes } from '../router'
 import './Tarife.css'
 
-// Career as a route, oldest stop first. Facts only from data.js.
-const stops = [
-  { when: 'Eyl 2024', what: education.school, note: education.degree },
-  { when: 'Oca 2026', what: experience[1].company, note: experience[1].role },
-  { when: 'Haz 2026', what: experience[0].company, note: experience[0].role },
-  { when: 'Bugün', what: '3. sınıf, GNO ' + education.gpa, note: 'Staj fırsatı arıyor', now: true },
-]
+// Career as a route, oldest stop first. Stops point at education or an experience entry.
+function routeStops(c) {
+  return c.route.map((r) => {
+    if (r.ref === 'education') return { ...r, what: c.education.school, note: c.education.degree }
+    if (typeof r.ref === 'number') return { ...r, what: c.experience[r.ref].company, note: c.experience[r.ref].role }
+    return r
+  })
+}
 
-function AnkaraClock() {
-  const fmt = () =>
-    new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(
-      new Date(),
-    )
-  const [time, setTime] = useState(fmt)
+const ankaraTime = (locale) =>
+  new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }).format(
+    new Date(),
+  )
+
+function AnkaraClock({ locale, title }) {
+  const [time, setTime] = useState(() => ankaraTime(locale))
   useEffect(() => {
-    const id = setInterval(() => setTime(fmt()), 15000)
+    const tick = () => setTime(ankaraTime(locale))
+    tick()
+    const id = setInterval(tick, 15000)
     return () => clearInterval(id)
-  }, [])
+  }, [locale])
   return (
-    <span className="t-clock" title="Ankara saati">
+    <span className="t-clock" title={title}>
       <i aria-hidden="true" />
       Ankara {time}
     </span>
@@ -48,27 +52,62 @@ function useTheme() {
   return [theme, toggle]
 }
 
+function useLang() {
+  const [lang, setLang] = useState(() => (document.documentElement.lang === 'en' ? 'en' : 'tr'))
+  useEffect(() => {
+    const { meta } = content[lang]
+    document.documentElement.lang = lang
+    document.title = meta.title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description)
+  }, [lang])
+  const toggle = () => {
+    const next = lang === 'tr' ? 'en' : 'tr'
+    try {
+      localStorage.setItem('lang', next)
+    } catch {
+      // Storage blocked: language still switches for this visit.
+    }
+    setLang(next)
+  }
+  return [lang, toggle]
+}
+
 export default function Tarife() {
   const [theme, toggleTheme] = useTheme()
+  const [lang, toggleLang] = useLang()
   useSectionRoutes()
   const dark = theme === 'dark'
+  const c = content[lang]
+  const { profile, skills, experience, projects, certificates, languages, ui } = c
+  const stops = routeStops(c)
   return (
     <div className={`t-root${dark ? ' t-dark' : ''}`}>
       <header className="t-bar">
         <a href="/" onClick={(e) => goTo(e, '')} className="t-bar-name">Servet Demir</a>
         <nav>
-          <a href="/projects" onClick={(e) => goTo(e, 'projects')}>Projeler</a>
-          <a href="/experience" onClick={(e) => goTo(e, 'experience')}>Deneyim</a>
-          <a href="/skills" onClick={(e) => goTo(e, 'skills')}>Yetenekler</a>
-          <a href="/contact" onClick={(e) => goTo(e, 'contact')}>İletişim</a>
+          {Object.entries(ui.nav).map(([slug, label]) => (
+            <a key={slug} href={`/${slug}`} onClick={(e) => goTo(e, slug)}>
+              {label}
+            </a>
+          ))}
         </nav>
-        <AnkaraClock />
+        <AnkaraClock locale={ui.locale} title={ui.clockTitle} />
+        <button
+          type="button"
+          className="t-lang"
+          onClick={toggleLang}
+          aria-label={ui.otherLang}
+          title={ui.otherLang}
+        >
+          <span className={lang === 'tr' ? 'is-on' : ''}>TR</span>
+          <span className={lang === 'en' ? 'is-on' : ''}>EN</span>
+        </button>
         <button
           type="button"
           className="t-theme"
           onClick={toggleTheme}
-          aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'}
-          title={dark ? 'Açık tema' : 'Koyu tema'}
+          aria-label={dark ? ui.toLight : ui.toDark}
+          title={dark ? ui.toLight : ui.toDark}
         >
           <Icon name={dark ? 'sun' : 'moon'} size={17} />
         </button>
@@ -84,17 +123,17 @@ export default function Tarife() {
             <p>{profile.about}</p>
             <div className="t-actions">
               <a href="/projects" onClick={(e) => goTo(e, 'projects')} className="t-btn">
-                Projelere git <Icon name="arrow" size={16} />
+                {ui.viewProjects} <Icon name="arrow" size={16} />
               </a>
               <a href={profile.cv} download className="t-btn t-btn-quiet">
-                <Icon name="download" size={16} /> CV indir
+                <Icon name="download" size={16} /> {ui.downloadCv}
               </a>
             </div>
           </div>
 
-          <div className="t-route" aria-label="Kariyer güzergahı">
+          <div className="t-route" aria-label={ui.routeLabel}>
             <div className="t-route-head">
-              <strong>Güzergah</strong>
+              <strong>{ui.route}</strong>
               <span>{profile.location}</span>
             </div>
             <ol>
@@ -114,16 +153,16 @@ export default function Tarife() {
 
         <section className="t-sec" id={sections.projects}>
           <div className="t-sec-head">
-            <h2>Projeler</h2>
+            <h2>{ui.nav.projects}</h2>
             <a href={profile.github} target="_blank" rel="noreferrer">
-              <Icon name="github" size={15} /> Tüm repolar
+              <Icon name="github" size={15} /> {ui.allRepos}
             </a>
           </div>
           <div className="t-board">
             <div className="t-board-row t-board-th" aria-hidden="true">
-              <span>Repo</span>
-              <span>Proje</span>
-              <span>Teknoloji</span>
+              <span>{ui.colRepo}</span>
+              <span>{ui.colProject}</span>
+              <span>{ui.colTech}</span>
               <span />
             </div>
             {projects.map((p) => (
@@ -156,7 +195,7 @@ export default function Tarife() {
 
         <section className="t-sec" id={sections.experience}>
           <div className="t-sec-head">
-            <h2>Deneyim</h2>
+            <h2>{ui.experience}</h2>
           </div>
           <div className="t-exp">
             {experience.map((e) => (
@@ -179,7 +218,7 @@ export default function Tarife() {
         <section className="t-sec t-split" id={sections.skills}>
           <div>
             <div className="t-sec-head">
-              <h2>Yetenekler</h2>
+              <h2>{ui.skills}</h2>
             </div>
             <table className="t-table">
               <tbody>
@@ -200,7 +239,7 @@ export default function Tarife() {
           </div>
           <div>
             <div className="t-sec-head">
-              <h2>Sertifikalar</h2>
+              <h2>{ui.certificates}</h2>
               <span className="t-count">{certificates.length}</span>
             </div>
             <table className="t-table">
@@ -228,7 +267,7 @@ export default function Tarife() {
       <footer className="t-foot" id={sections.contact}>
         <div className="t-wrap t-foot-inner">
           <div>
-            <h2>Bir sonraki durak sizin ekibiniz olabilir.</h2>
+            <h2>{ui.contactTitle}</h2>
             <a href={`mailto:${profile.email}`} className="t-mail">
               <Icon name="mail" size={18} /> {profile.email}
             </a>
