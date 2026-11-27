@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { profile, skills, education, experience, projects, certificates, languages } from '../data'
 import Icon from '../components/Icon'
+import { goTo, sections, useSectionRoutes } from '../router'
 import './Tarife.css'
 
 // Career as a route, oldest stop first. Facts only from data.js.
@@ -49,16 +50,17 @@ function useTheme() {
 
 export default function Tarife() {
   const [theme, toggleTheme] = useTheme()
+  useSectionRoutes()
   const dark = theme === 'dark'
   return (
-    <div className={`t-root${dark ? ' t-dark' : ''}`} id="t-top">
+    <div className={`t-root${dark ? ' t-dark' : ''}`}>
       <header className="t-bar">
-        <a href="#t-top" className="t-bar-name">Servet Demir</a>
+        <a href="/" onClick={(e) => goTo(e, '')} className="t-bar-name">Servet Demir</a>
         <nav>
-          <a href="#t-projeler">Projeler</a>
-          <a href="#t-deneyim">Deneyim</a>
-          <a href="#t-yetenek">Yetenekler</a>
-          <a href="#t-iletisim">İletişim</a>
+          <a href="/projects" onClick={(e) => goTo(e, 'projects')}>Projeler</a>
+          <a href="/experience" onClick={(e) => goTo(e, 'experience')}>Deneyim</a>
+          <a href="/skills" onClick={(e) => goTo(e, 'skills')}>Yetenekler</a>
+          <a href="/contact" onClick={(e) => goTo(e, 'contact')}>İletişim</a>
         </nav>
         <AnkaraClock />
         <button
@@ -81,7 +83,7 @@ export default function Tarife() {
             </h1>
             <p>{profile.about}</p>
             <div className="t-actions">
-              <a href="#t-projeler" className="t-btn">
+              <a href="/projects" onClick={(e) => goTo(e, 'projects')} className="t-btn">
                 Projelere git <Icon name="arrow" size={16} />
               </a>
               <a href={profile.cv} download className="t-btn t-btn-quiet">
@@ -110,7 +112,7 @@ export default function Tarife() {
           </div>
         </section>
 
-        <section className="t-sec" id="t-projeler">
+        <section className="t-sec" id={sections.projects}>
           <div className="t-sec-head">
             <h2>Projeler</h2>
             <a href={profile.github} target="_blank" rel="noreferrer">
@@ -152,7 +154,7 @@ export default function Tarife() {
           </div>
         </section>
 
-        <section className="t-sec" id="t-deneyim">
+        <section className="t-sec" id={sections.experience}>
           <div className="t-sec-head">
             <h2>Deneyim</h2>
           </div>
@@ -174,7 +176,7 @@ export default function Tarife() {
           </div>
         </section>
 
-        <section className="t-sec t-split" id="t-yetenek">
+        <section className="t-sec t-split" id={sections.skills}>
           <div>
             <div className="t-sec-head">
               <h2>Yetenekler</h2>
@@ -223,7 +225,7 @@ export default function Tarife() {
         </section>
       </main>
 
-      <footer className="t-foot" id="t-iletisim">
+      <footer className="t-foot" id={sections.contact}>
         <div className="t-wrap t-foot-inner">
           <div>
             <h2>Bir sonraki durak sizin ekibiniz olabilir.</h2>

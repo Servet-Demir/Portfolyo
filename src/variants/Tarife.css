@@ -114,6 +114,7 @@
 .t-route .is-now .t-stop { border-color: var(--signal); background: var(--signal); box-shadow: 0 0 0 4px rgba(194, 42, 31, 0.16); }
 
 /* Sections */
+.t-sec, .t-foot { scroll-margin-top: 64px; }
 .t-sec { padding: clamp(56px, 8vw, 96px) 0 0; }
 .t-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 2px solid var(--strong); }
 .t-sec-head h2 { margin: 0; font-size: clamp(26px, 2.8vw, 34px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
