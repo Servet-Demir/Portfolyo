@@ -1,10 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>portfolyo</title>
+    <title>Servet Demir — Yazılım Mühendisliği Öğrencisi</title>
+    <meta
+      name="description"
+      content="Servet Demir — Spring Boot, PostgreSQL ve React ile full-stack web geliştiren Yazılım Mühendisliği öğrencisi."
+    />
+    <link rel="canonical" href="https://servetdemir.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://servetdemir.com/" />
+    <meta property="og:title" content="Servet Demir — Portfolyo" />
+    <meta
+      property="og:description"
+      content="Spring Boot, PostgreSQL ve React ile full-stack web geliştirme projeleri."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Apply the saved or system theme before first paint to avoid a flash.
+      try {
+        var t = localStorage.getItem('theme')
+        if (t !== 'light' && t !== 'dark') {
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = t
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
