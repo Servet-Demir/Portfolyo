@@ -1,5 +1,5 @@
-import Tarife from './variants/Tarife'
+import Portfolio from './Portfolio'
 
 export default function App() {
-  return <Tarife />
+  return <Portfolio />
 }

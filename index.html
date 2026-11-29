@@ -4,48 +4,44 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Servet Demir — Yazılım Mühendisliği Öğrencisi</title>
+    <title>Servet Demir, yazılım mühendisliği öğrencisi</title>
     <meta
       name="description"
-      content="Servet Demir — Spring Boot, PostgreSQL ve React ile full-stack web geliştiren Yazılım Mühendisliği öğrencisi."
+      content="Servet Demir, Java, Spring Boot ve React ile çalışan, staj arayan yazılım mühendisliği öğrencisi."
     />
     <link rel="canonical" href="https://servetdemir.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://servetdemir.com/" />
-    <meta property="og:title" content="Servet Demir — Yazılım Mühendisliği Öğrencisi" />
+    <meta property="og:title" content="Servet Demir, yazılım mühendisliği öğrencisi" />
     <meta
       property="og:description"
-      content="Servet Demir — Spring Boot, PostgreSQL ve React ile full-stack web geliştiren Yazılım Mühendisliği öğrencisi."
+      content="Servet Demir, Java, Spring Boot ve React ile çalışan, staj arayan yazılım mühendisliği öğrencisi."
     />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:locale:alternate" content="en_US" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700;900&family=Oswald:wght@700&display=swap"
       rel="stylesheet"
     />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f7f6f1" />
     <script>
-      // Apply the saved or system theme and language before first paint.
+      // Apply the saved or browser language before first paint.
       try {
-        var t = localStorage.getItem('theme')
-        if (t !== 'light' && t !== 'dark') {
-          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-        }
-        document.documentElement.dataset.theme = t
         var l = localStorage.getItem('lang')
         if (l !== 'tr' && l !== 'en') {
           l = (navigator.language || 'tr').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en'
         }
         document.documentElement.lang = l
-      } catch (e) {
-        document.documentElement.dataset.theme = 'light'
-      }
+      } catch (e) {}
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p>Servet Demir, yazılım mühendisliği öğrencisi. Projeler: github.com/Servet-Demir ve github.com/berkaycinar-dev/SameDesk. İletişim: ornek@eposta.com. CV: servetdemir.com/Servet_Demir_CV.pdf</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
