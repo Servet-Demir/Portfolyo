@@ -1,15 +1,12 @@
-// Portfolio content in Turkish and English. Facts come from the CV;
-// language-neutral values (links, handles, stacks, dates) are shared.
+// Portfolio content in Turkish and English. Facts come from the CV and, for SameDesk,
+// from the repo's commit history (3D rooms, avatar workshop and part of the site UI by Servet Demir).
+// Language-neutral values (links, handles, dates, file names) are shared.
 
 const shared = {
   name: 'Servet Demir',
-  email: 'demirservet586@gmail.com',
+  email: 'ornek@eposta.com', // placeholder until the real address goes live
   github: 'https://github.com/Servet-Demir',
-  githubHandle: 'Servet-Demir',
   linkedin: 'https://linkedin.com/in/servetdemir',
-  linkedinHandle: 'servetdemir',
-  website: 'https://servetdemir.com',
-  websiteLabel: 'servetdemir.com',
   cv: '/Servet_Demir_CV.pdf',
 }
 
@@ -20,244 +17,228 @@ const certUrls = {
   genai: 'https://www.coursera.org/account/accomplishments/verify/KJCAG4N072C6',
 }
 
-// ISO months behind every date label; the labels are formatted per language at render time.
-const dates = {
-  issd: { start: '2026-06', end: '2026-07' },
-  ipb: { start: '2026-01' },
+// Projects, in the order a recruiter should see them. Shared links; text per language below.
+const projectLinks = {
+  samedesk: { code: 'https://github.com/berkaycinar-dev/SameDesk', live: 'https://samedesk.vercel.app' },
+  ptsApi: { code: 'https://github.com/Servet-Demir/PTS-api' },
+  ptsUi: { code: 'https://github.com/Servet-Demir/PTS-ui' },
 }
 
-const repos = {
-  api: {
-    repo: 'PTS-api',
-    url: 'https://github.com/Servet-Demir/PTS-api',
-    lang: 'Java',
-    stack: ['Spring Boot', 'PostgreSQL', 'JPA/Hibernate', 'Lombok', 'Postman'],
-    // Real mapping from MaasHesabiController (@RequestMapping("/rest/api/maas") + @PostMapping("/hesapla/{personelId}")).
-    endpoint: { method: 'POST', path: '/rest/api/maas/hesapla/{personelId}?donem=YYYY-MM-DD' },
-  },
-  ui: {
-    repo: 'PTS-ui',
-    url: 'https://github.com/Servet-Demir/PTS-ui',
-    lang: 'JavaScript',
-    stack: ['React', 'Vite', 'React Router', 'Axios', 'CSS'],
-  },
-}
 
 const tr = {
   meta: {
-    title: 'Servet Demir — Yazılım Mühendisliği Öğrencisi',
-    description:
-      'Servet Demir — Spring Boot, PostgreSQL ve React ile full-stack web geliştiren Yazılım Mühendisliği öğrencisi.',
+    title: 'Servet Demir, yazılım mühendisliği öğrencisi',
+    description: 'Servet Demir, Java, Spring Boot ve React ile çalışan, staj arayan yazılım mühendisliği öğrencisi.',
   },
-  profile: {
-    ...shared,
-    title: 'Yazılım Mühendisliği Öğrencisi',
-    role: 'Yazılım Mühendisliği öğrencisi · Full-stack staj arıyor',
-    location: 'Ankara, Türkiye',
-    about:
-      'Full-stack web geliştirmeye odaklanan, 3,60/4,00 not ortalamasına sahip 3. sınıf Yazılım Mühendisliği öğrencisiyim. Java/Spring Boot ve PostgreSQL ile REST API, React/Vite ile arayüz geliştirme konularında staj ve proje deneyimim var.',
+  profile: shared,
+  nav: { projects: 'Projeler', experience: 'Deneyim', skills: 'Araçlar', contact: 'İletişim', lang: 'English', langLabel: 'Switch to English' },
+  hero: {
+    line: 'OSTİM Teknik’te 3. sınıf yazılım mühendisliği öğrencisiyim; staj arıyorum.',
+    mark: 'staj arıyorum',
+    primary: 'Projeleri gör',
+    secondary: 'CV indir',
+    facts: [
+      { label: 'Şehir', value: 'Ankara' },
+      { label: 'Bölüm', value: 'Yazılım müh., 3. sınıf' },
+      { label: 'Not ortalaması', value: '3,60 / 4,00' },
+      { label: 'Aradığım', value: 'Staj' },
+    ],
   },
-  skills: [
-    { group: 'Diller', items: ['Java', 'JavaScript', 'SQL', 'HTML/CSS'] },
-    { group: 'Backend', items: ['Spring Boot', 'JPA/Hibernate', 'PostgreSQL', 'REST API', 'JSON', 'Lombok'] },
-    { group: 'Frontend', items: ['React', 'Vite', 'React Router', 'Axios'] },
-    {
-      group: 'Araçlar & Kavramlar',
-      items: ['Git/GitHub', 'Postman', 'Katmanlı mimari', 'Dependency injection', 'Loglama'],
-    },
-  ],
-  education: {
-    school: 'OSTİM Teknik Üniversitesi',
-    degree: 'Yazılım Mühendisliği (Lisans)',
-    gpa: '3,60 / 4,00',
+  projects: {
+    title: 'Projeler',
+    code: 'Kod',
+    live: 'Canlı site',
+    items: [
+      {
+        id: 'samedesk',
+        name: 'SameDesk',
+        year: '2026',
+        kind: 'Takım projesi, 4 kişi',
+        line: 'Kamerasız birlikte çalışma odaları. 3D odaları, avatar atölyesini ve arayüzün bir kısmını ben yaptım.',
+        stack: 'Three.js, JavaScript',
+        links: projectLinks.samedesk,
+      },
+      {
+        id: 'pts-api',
+        name: 'PTS-api',
+        year: '2026',
+        kind: 'ISSD stajı',
+        line: 'Personel Takip Sistemi’nin REST API’si: personel, mesai, kesinti ve aylık maaş hesabı.',
+        stack: 'Java, Spring Boot, JPA, PostgreSQL',
+        links: projectLinks.ptsApi,
+      },
+      {
+        id: 'pts-ui',
+        name: 'PTS-ui',
+        year: '2026',
+        kind: 'ISSD stajı',
+        line: 'Aynı sistemin React arayüzü; API’ye Axios ile bağlanır.',
+        stack: 'React, Vite, React Router, Axios',
+        links: projectLinks.ptsUi,
+      },
+    ],
   },
-  experience: [
-    {
-      company: 'ISSD Bilişim A.Ş.',
-      role: 'Yazılım Mühendisliği Stajyeri',
-      ...dates.issd,
-      points: [
-        "Staj projesi olarak Personel Takip Sistemi'ni Spring Boot REST API ve React/Vite ile uçtan uca geliştirdim.",
-        'Katmanlı mimari, dependency injection ve loglama prensipleriyle REST endpointler yazdım; Git/GitHub ile sürüm kontrolü yaptım, endpointleri Postman ile test ettim.',
-      ],
-    },
-    {
-      company: 'IPB Danışmanlık',
-      role: 'İş Yeri Uygulaması',
-      ...dates.ipb,
-      points: [
-        'Çevrimiçi bir eğitim platformunun kontrol sürecinde test verisi girişi, doğrulama ve raporlama yaptım.',
-        'İstemci-sunucu, HTTP ve DNS konularını anlatan “Web Nasıl Çalışır?” sunumunu hazırlayıp sundum.',
-      ],
-    },
-  ],
-  projects: [
-    {
-      ...repos.api,
-      name: 'Personel Takip Sistemi — API',
-      summary:
-        'Birim, personel, mesai ve maaş yönetimi için Spring Boot REST API. 5 tablolu ilişkisel PostgreSQL modeli, Controller–Service–Repository–DTO katmanları.',
-      highlights: [
-        'Aylık maaş hesabı: geçerli/geçersiz mesai kontrolü ve kesinti',
-        'Yönetici ve personel için ayrı hesaplama kuralları',
-      ],
-    },
-    {
-      ...repos.ui,
-      name: 'Personel Takip Sistemi — UI',
-      summary: 'Birim, personel, mesai ve maaş sayfaları olan React arayüzü. Axios ile backend API’ye bağlı.',
-      highlights: ['Dönem bazlı maaş özeti kartları', 'Toast bildirimleri ve silme onayı popup’ları'],
-    },
-  ],
+  experience: {
+    title: 'Nerede çalıştın?',
+    rows: [
+      {
+        start: '2026-06',
+        end: '2026-07',
+        org: 'ISSD Bilişim',
+        role: 'Yazılım mühendisliği stajyeri',
+        line: 'Personel Takip Sistemi; REST endpointleri Postman ile test ettim.',
+      },
+      {
+        start: '2026-01',
+        org: 'IPB Danışmanlık',
+        role: 'İş yeri uygulaması',
+        line: 'Eğitim platformunda test verisi, doğrulama ve raporlama.',
+      },
+      {
+        start: '2024-09',
+        org: 'OSTİM Teknik Üniversitesi',
+        role: 'Yazılım mühendisliği, 3. sınıf',
+        line: 'Genel not ortalaması 3,60 / 4,00.',
+      },
+    ],
+  },
+  skills: {
+    title: 'Hangi araçları kullanıyorsun?',
+    groups: [
+      { group: 'Backend', items: 'Java, Spring Boot, JPA, PostgreSQL, REST' },
+      { group: 'Frontend', items: 'React, Vite, Three.js, CSS' },
+      { group: 'Araçlar', items: 'Git, GitHub, Postman' },
+      { group: 'Dil', items: 'İngilizce, B2' },
+    ],
+    gpa: { value: '3,60', label: 'Not ortalaması, 4,00 üzerinden' },
+    certsTitle: 'Sertifikalar',
+    certsLabel: 'Sertifika',
+    orgLabel: 'Veren kurum',
+    verify: 'Doğrula',
+  },
   certificates: [
     { name: 'Introduction to Front-End Development', org: 'Meta', url: certUrls.frontend },
     { name: 'Database Design and Basic SQL in PostgreSQL', org: 'University of Michigan', url: certUrls.sql },
     { name: 'Version Control', org: 'Meta', url: certUrls.git },
     { name: 'Generative AI for Everyone', org: 'DeepLearning.AI', url: certUrls.genai },
     { name: 'Anthropic Claude', org: 'BTK Akademi' },
-    { name: 'OSTİMTECH KA171 International Staff Week – Frontend Eğitimi', org: 'OSTİM Teknik Üniversitesi' },
-    { name: 'Introduction to Cybersecurity', org: 'Cisco Networking Academy' },
+    { name: 'KA171 International Staff Week, Frontend', org: 'OSTİM Teknik Üniversitesi' },
+    { name: 'Introduction to Cybersecurity', org: 'Cisco' },
   ],
-  languages: [{ name: 'İngilizce', level: 'B2' }],
-  route: [
-    { date: '2024-09', ref: 'education' },
-    { date: dates.ipb.start, ref: 1 },
-    { date: dates.issd.start, ref: 0 },
-    { when: 'Bugün', what: '3. sınıf, GNO 3,60 / 4,00', note: 'Staj fırsatı arıyor', now: true },
-  ],
-  ui: {
-    nav: { projects: 'Projeler', experience: 'Deneyim', skills: 'Yetenekler', contact: 'İletişim' },
-    viewProjects: 'Projelere git',
-    downloadCv: 'CV indir',
-    route: 'Güzergah',
-    routeLabel: 'Kariyer güzergahı',
-    allRepos: 'Tüm repolar',
-    colRepo: 'Repo',
-    colProject: 'Proje',
-    colTech: 'Teknoloji',
-    experience: 'Deneyim',
-    skills: 'Yetenekler',
-    certificates: 'Sertifikalar',
-    contactTitle: 'Bir sonraki durak sizin ekibiniz olabilir.',
-    toLight: 'Açık temaya geç',
-    toDark: 'Koyu temaya geç',
-    otherLang: 'Switch to English',
-    colLink: 'Bağlantı',
-    copyEmail: 'Kopyala',
-    copied: 'Kopyalandı',
-    copiedStatus: 'E-posta adresi panoya kopyalandı',
-    copyFailed: 'Kopyalanamadı',
-    copyFailedStatus: 'E-posta adresi kopyalanamadı; adresi seçip elle kopyalayın',
+  contact: {
+    title: 'İletişim',
+    line: 'Görüşmek isterseniz yazın.',
+    signoff: 'Servet Demir',
+    place: 'Ankara',
+    cv: 'CV indir',
   },
+  months: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'],
+  monthsLong: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+  skip: 'İçeriğe geç',
 }
 
 const en = {
   meta: {
-    title: 'Servet Demir — Software Engineering Student',
-    description:
-      'Servet Demir — Software Engineering student building full-stack web apps with Spring Boot, PostgreSQL and React.',
+    title: 'Servet Demir, software engineering student',
+    description: 'Servet Demir, a software engineering student working with Java, Spring Boot and React, looking for an internship.',
   },
-  profile: {
-    ...shared,
-    title: 'Software Engineering Student',
-    role: 'Software Engineering student · Seeking a full-stack internship',
-    location: 'Ankara, Türkiye',
-    about:
-      "I'm a third-year Software Engineering student with a 3.60/4.00 GPA, focused on full-stack web development. I have internship and project experience building REST APIs with Java/Spring Boot and PostgreSQL, and user interfaces with React/Vite.",
+  profile: shared,
+  nav: { projects: 'Projects', experience: 'Experience', skills: 'Tools', contact: 'Contact', lang: 'Türkçe', langLabel: 'Türkçeye geç' },
+  hero: {
+    line: 'Third-year software engineering student at OSTİM Technical, looking for an internship.',
+    mark: 'looking for an internship',
+    primary: 'See the projects',
+    secondary: 'Download CV',
+    facts: [
+      { label: 'City', value: 'Ankara' },
+      { label: 'Studying', value: 'Software eng., year 3' },
+      { label: 'GPA', value: '3.60 / 4.00' },
+      { label: 'Looking for', value: 'Internship' },
+    ],
   },
-  skills: [
-    { group: 'Languages', items: ['Java', 'JavaScript', 'SQL', 'HTML/CSS'] },
-    { group: 'Backend', items: ['Spring Boot', 'JPA/Hibernate', 'PostgreSQL', 'REST API', 'JSON', 'Lombok'] },
-    { group: 'Frontend', items: ['React', 'Vite', 'React Router', 'Axios'] },
-    {
-      group: 'Tools & Concepts',
-      items: ['Git/GitHub', 'Postman', 'Layered architecture', 'Dependency injection', 'Logging'],
-    },
-  ],
-  education: {
-    school: 'OSTİM Technical University',
-    degree: 'B.Sc. in Software Engineering',
-    gpa: '3.60 / 4.00',
+  projects: {
+    title: 'Projects',
+    code: 'Code',
+    live: 'Live site',
+    items: [
+      {
+        id: 'samedesk',
+        name: 'SameDesk',
+        year: '2026',
+        kind: 'Team project, four people',
+        line: 'Camera-free co-working rooms. I built the 3D rooms, the avatar workshop and part of the interface.',
+        stack: 'Three.js, JavaScript',
+        links: projectLinks.samedesk,
+      },
+      {
+        id: 'pts-api',
+        name: 'PTS-api',
+        year: '2026',
+        kind: 'ISSD internship',
+        line: 'The REST API of a staff tracking system: staff, overtime, deductions and monthly payroll.',
+        stack: 'Java, Spring Boot, JPA, PostgreSQL',
+        links: projectLinks.ptsApi,
+      },
+      {
+        id: 'pts-ui',
+        name: 'PTS-ui',
+        year: '2026',
+        kind: 'ISSD internship',
+        line: 'The same system’s React interface; it talks to the API through Axios.',
+        stack: 'React, Vite, React Router, Axios',
+        links: projectLinks.ptsUi,
+      },
+    ],
   },
-  experience: [
-    {
-      company: 'ISSD Bilişim A.Ş.',
-      role: 'Software Engineering Intern',
-      ...dates.issd,
-      points: [
-        'Built the Personnel Tracking System end to end as my internship project, with a Spring Boot REST API and a React/Vite front end.',
-        'Wrote REST endpoints following layered architecture, dependency injection and logging principles; used Git/GitHub for version control and tested the endpoints with Postman.',
-      ],
-    },
-    {
-      company: 'IPB Danışmanlık',
-      role: 'Workplace Practice',
-      ...dates.ipb,
-      points: [
-        'Entered, validated and reported test data during the review process of an online learning platform.',
-        'Prepared and presented “How Does the Web Work?”, covering client–server, HTTP and DNS.',
-      ],
-    },
-  ],
-  projects: [
-    {
-      ...repos.api,
-      name: 'Personnel Tracking System — API',
-      summary:
-        'Spring Boot REST API for managing departments, staff, working hours and payroll. Five-table relational PostgreSQL model with Controller–Service–Repository–DTO layers.',
-      highlights: [
-        'Monthly payroll: valid/invalid shift checks and deductions',
-        'Separate calculation rules for managers and staff',
-      ],
-    },
-    {
-      ...repos.ui,
-      name: 'Personnel Tracking System — UI',
-      summary:
-        'React interface with department, staff, working-hours and payroll pages, connected to the backend API via Axios.',
-      highlights: ['Period-based payroll summary cards', 'Toast notifications and delete-confirmation dialogs'],
-    },
-  ],
-  certificates: [
-    { name: 'Introduction to Front-End Development', org: 'Meta', url: certUrls.frontend },
-    { name: 'Database Design and Basic SQL in PostgreSQL', org: 'University of Michigan', url: certUrls.sql },
-    { name: 'Version Control', org: 'Meta', url: certUrls.git },
-    { name: 'Generative AI for Everyone', org: 'DeepLearning.AI', url: certUrls.genai },
-    { name: 'Anthropic Claude', org: 'BTK Akademi' },
-    { name: 'OSTİMTECH KA171 International Staff Week – Frontend Training', org: 'OSTİM Technical University' },
-    { name: 'Introduction to Cybersecurity', org: 'Cisco Networking Academy' },
-  ],
-  languages: [{ name: 'English', level: 'B2' }],
-  route: [
-    { date: '2024-09', ref: 'education' },
-    { date: dates.ipb.start, ref: 1 },
-    { date: dates.issd.start, ref: 0 },
-    { when: 'Today', what: '3rd year, GPA 3.60 / 4.00', note: 'Looking for an internship', now: true },
-  ],
-  ui: {
-    nav: { projects: 'Projects', experience: 'Experience', skills: 'Skills', contact: 'Contact' },
-    viewProjects: 'View projects',
-    downloadCv: 'Download CV',
-    route: 'Route',
-    routeLabel: 'Career route',
-    allRepos: 'All repos',
-    colRepo: 'Repo',
-    colProject: 'Project',
-    colTech: 'Tech',
-    experience: 'Experience',
-    skills: 'Skills',
-    certificates: 'Certificates',
-    contactTitle: 'Your team could be the next stop.',
-    toLight: 'Switch to light theme',
-    toDark: 'Switch to dark theme',
-    otherLang: 'Türkçeye geç',
-    colLink: 'Link',
-    copyEmail: 'Copy',
-    copied: 'Copied',
-    copiedStatus: 'Email address copied to clipboard',
-    copyFailed: 'Copy failed',
-    copyFailedStatus: 'Could not copy the email address; select it and copy it manually',
+  experience: {
+    title: 'Where have you worked?',
+    rows: [
+      {
+        start: '2026-06',
+        end: '2026-07',
+        org: 'ISSD Bilişim',
+        role: 'Software engineering intern',
+        line: 'Staff tracking system; tested the REST endpoints with Postman.',
+      },
+      {
+        start: '2026-01',
+        org: 'IPB Danışmanlık',
+        role: 'Workplace practice',
+        line: 'Test data, validation and reporting on a learning platform.',
+      },
+      {
+        start: '2024-09',
+        org: 'OSTİM Technical University',
+        role: 'Software engineering, third year',
+        line: 'GPA 3.60 / 4.00.',
+      },
+    ],
   },
+  skills: {
+    title: 'Which tools do you use?',
+    groups: [
+      { group: 'Backend', items: 'Java, Spring Boot, JPA, PostgreSQL, REST' },
+      { group: 'Frontend', items: 'React, Vite, Three.js, CSS' },
+      { group: 'Tools', items: 'Git, GitHub, Postman' },
+      { group: 'Language', items: 'English, B2' },
+    ],
+    gpa: { value: '3.60', label: 'GPA, out of 4.00' },
+    certsTitle: 'Certificates',
+    certsLabel: 'Certificate',
+    orgLabel: 'Issued by',
+    verify: 'Verify',
+  },
+  certificates: tr.certificates,
+  contact: {
+    title: 'Contact',
+    line: 'Write if you would like to talk.',
+    signoff: 'Servet Demir',
+    place: 'Ankara',
+    cv: 'Download CV',
+  },
+  months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  monthsLong: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  skip: 'Skip to content',
 }
 
 export const content = { tr, en }
