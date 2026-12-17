@@ -42,6 +42,14 @@ export function goTo(event, slug) {
   scrollToSlug(slug, true)
 }
 
+// The same jump without smooth scrolling, for transitions that hide the move (v6 turns a page over it).
+export function jumpTo(slug) {
+  const path = slug ? `/${slug}` : '/'
+  if (window.location.pathname !== path) window.history.pushState(null, '', path)
+  announce()
+  scrollToSlug(slug, false)
+}
+
 // Returns the active section slug and keeps the URL in step with scrolling.
 export function useSectionRoutes() {
   const [active, setActive] = useState(currentSlug)

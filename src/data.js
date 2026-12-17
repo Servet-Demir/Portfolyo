@@ -79,14 +79,14 @@ const tr = {
     ],
   },
   experience: {
-    title: 'Nerede çalıştın?',
+    title: 'Nerelerde çalıştım?',
     rows: [
       {
         start: '2026-06',
         end: '2026-07',
         org: 'ISSD Bilişim',
         role: 'Yazılım mühendisliği stajyeri',
-        line: 'Personel Takip Sistemi; REST endpointleri Postman ile test ettim.',
+        line: 'Personel Takip Sistemi üzerinde çalıştım: personel, mesai, kesinti ve aylık maaş hesabı yapan REST API’yi Java, Spring Boot, JPA ve PostgreSQL ile, arayüzünü React ve Axios ile geliştirdim. Endpointleri Postman ile test ettim.',
       },
       {
         start: '2026-01',
@@ -103,7 +103,7 @@ const tr = {
     ],
   },
   skills: {
-    title: 'Hangi araçları kullanıyorsun?',
+    title: 'Hangi araçları kullanıyorum?',
     groups: [
       { group: 'Backend', items: 'Java, Spring Boot, JPA, PostgreSQL, REST' },
       { group: 'Frontend', items: 'React, Vite, Three.js, CSS' },
@@ -191,14 +191,14 @@ const en = {
     ],
   },
   experience: {
-    title: 'Where have you worked?',
+    title: 'Where have I worked?',
     rows: [
       {
         start: '2026-06',
         end: '2026-07',
         org: 'ISSD Bilişim',
         role: 'Software engineering intern',
-        line: 'Staff tracking system; tested the REST endpoints with Postman.',
+        line: 'I worked on a staff tracking system: I built its REST API for staff, overtime, deductions and monthly payroll in Java, Spring Boot, JPA and PostgreSQL, and its interface in React with Axios. I tested the endpoints with Postman.',
       },
       {
         start: '2026-01',
@@ -215,7 +215,7 @@ const en = {
     ],
   },
   skills: {
-    title: 'Which tools do you use?',
+    title: 'Which tools do I use?',
     groups: [
       { group: 'Backend', items: 'Java, Spring Boot, JPA, PostgreSQL, REST' },
       { group: 'Frontend', items: 'React, Vite, Three.js, CSS' },

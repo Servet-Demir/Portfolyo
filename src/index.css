@@ -1,15 +1,6 @@
-/* Global reset and colours live in tokens.css and base.css (imported by Portfolio.css). */
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-}
+@import './tokens.css';
+@import './base.css';
 
-body {
-  min-height: 100dvh;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

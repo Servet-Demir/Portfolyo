@@ -1,0 +1,394 @@
+/* Hallmark · shape: Pop-up book résumé · genre: playful · theme: custom (papercraft skill: cardstock, cut edges, hinge motion) · job: hire · signature: a pop-up diorama of his desk in Ankara with a paper Servet in his SameDesk avatar's colours, a pull tab turns it to evening · v2.0.0
+ * critique: every surface is one paper recipe (fibre, a dark cut line, a pale lit edge, a contact and a cast shadow); motion is only hinges and slides; the facts stay in plain cards, the contact is a letter in an envelope that scrolling opens; a paper puppet of Servet walks the bottom edge and presents each piece; pages turn on a spiral coil · contrast: pass · fold: pass
+ * answered 64: Young Serif for heads only, Newsreader body at 18px
+ * paper spec: stock cream cardstock with quiet fibre; palette Ankara autumn steppe (wheat ground, brick and ochre lead, one teal); key light upper left, shadows warm umber; motion rise 1s with 12% overshoot, stagger 70-90ms, far pieces first; life leaves and a paper plane by day, fireflies by evening, all small and slow; sound soft flaps on gestures only */
+@import url('https://fonts.googleapis.com/css2?family=Young+Serif&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap');
+
+:root {
+  color-scheme: light;
+  --page: #eee0c4;
+  --page-2: #e3d0ab;
+  --core: #faf3e4;
+  --ink: #46301f;
+  --ink-2: #5b4434;
+  --cut: #3e2818;
+  --line: #6b4a33;
+  --muted: #6a5140;
+  --brick: #b0553a;
+  --brick-ink: #964226;
+  --ochre: #d4a043;
+  --ochre-2: #b07f2e;
+  --ochre-soft: #ecc97f;
+  --rose: #c98572;
+  --teal: #3e7c80;
+  --slate: #8c9aa0;
+  --screen: #24393f;
+  --sage: #a4ac74;
+  --sage-2: #869060;
+  --wheat: #dcc08a;
+  --wheat-2: #c9a668;
+  --wood: #b98457;
+  --wood-2: #8f5f3b;
+  --denim: #4c6c93;
+  --denim-2: #39557a;
+  --tee: #3d3b3f;
+  --tee-2: #4b494e;
+  --skin: #edc4a0;
+  --hair: #2b211c;
+  --hair-2: #453630;
+  --kraft: #c4a27a;
+  --kraft-2: #ad8b62;
+  --sky-day: #d9e3d8;
+  --sky-night: #3a4766;
+  --sun: #e8b04e;
+  --moon: #efe6cf;
+  --light: #ffd27a;
+  --win-day: #e9dcc0;
+  --shade: #4a2c1e;
+
+  --color-paper: var(--page);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--brick-ink);
+  --color-accent-ink: var(--core);
+  --color-focus: var(--ink);
+  --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --font-body: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --text-md: 1.125rem;
+
+  /* paper spring, sampled (papercraft web-2d.md section 6): rise with 12% overshoot, fall with one slap */
+  --paper-up: linear(0, 0.024, 0.087, 0.18, 0.297, 0.431, 0.574, 0.72, 0.861, 0.993, 1.091, 1.124, 1.095, 1.032, 0.971, 0.936, 0.936, 0.964, 1.003, 1.033, 1.043, 1.032, 1.009, 0.986, 0.974, 0.975, 0.987, 1.002, 1.013, 1.016, 1.011, 1.003, 0.995, 0.992, 0.993, 0.996, 1, 1.002, 1.003, 1.002, 1);
+  --paper-down: linear(0, -0.02, -0.017, 0.003, 0.031, 0.065, 0.105, 0.15, 0.199, 0.251, 0.306, 0.362, 0.419, 0.477, 0.536, 0.594, 0.652, 0.708, 0.764, 0.818, 0.871, 0.922, 0.971, 0.997, 0.989, 0.986, 0.987, 0.991, 0.998, 1, 1, 1, 1);
+  /* fibre: fine turbulence that can only darken, a 3-6% swing */
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .4 0 0 0 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+.v6 {
+  --cutline: 0 0 0 1px color-mix(in oklab, var(--cut) 80%, transparent), 1px 1px 0 1px color-mix(in oklab, var(--cut) 80%, transparent);
+  --lit: inset 1px 1px 0 color-mix(in oklab, var(--core) 75%, transparent);
+  --contact: 2px 3px 2px color-mix(in oklab, var(--shade) 45%, transparent);
+  --cast: 10px 14px 22px color-mix(in oklab, var(--shade) 22%, transparent);
+  background: var(--fibre), var(--page);
+  font-size: var(--text-md);
+}
+.v6 .defs { position: absolute; }
+.v6 ::selection { background: var(--ochre-soft); color: var(--ink); }
+html:has(.v6) { scrollbar-color: var(--wood-2) var(--page); }
+.v6 .dim { color: var(--muted); }
+.v6 .small { font-size: var(--text-sm); }
+.v6 h1, .v6 h2 { font-weight: 400; line-height: 1.05; color: var(--ink); }
+.v6 h2 { font-size: clamp(2rem, 2.4vw + 1.2rem, 3.25rem); margin-bottom: var(--space-xl); max-width: 22ch; }
+.v6 h3 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-xl); line-height: 1.2; }
+
+/* A card: layered paper with a cut edge, a lit edge, a thickness edge and two shadows. */
+.v6 .card {
+  position: relative;
+  background: var(--fibre), var(--page-2);
+  border-radius: 3px 5px 4px 6px;
+  box-shadow: var(--lit), var(--cutline), 1px 2px 0 1px var(--wheat-2), var(--contact), var(--cast);
+}
+
+/* Buttons press like card. */
+.v6 .pbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: 48px; padding: 0 var(--space-lg); border: 0; border-radius: 3px 4px 3px 5px;
+  background: var(--fibre), var(--page); color: var(--ink);
+  font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); text-decoration: none;
+  box-shadow: var(--lit), var(--cutline), 1px 2px 0 1px var(--wheat-2), var(--contact), var(--cast);
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.v6 .pbtn:hover { transform: translateY(-1px); }
+.v6 .pbtn:active { transform: translate(1px, 2px); box-shadow: var(--lit), var(--cutline), 1px 1px 1px color-mix(in oklab, var(--shade) 45%, transparent); }
+.v6 .pbtn--primary { background: var(--fibre), var(--brick-ink); color: var(--core); box-shadow: var(--cutline), 1px 2px 0 1px var(--cut), var(--contact), var(--cast); }
+.v6 .pbtn--icon { width: 48px; padding: 0; font-size: var(--text-sm); }
+.v6 .pbtn--small { flex: none; width: 40px; min-height: 40px; }
+.v6 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+
+/* Bar: the book's index tabs. */
+.v6 .bar { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--fibre), var(--page); box-shadow: 0 1px 0 color-mix(in oklab, var(--cut) 70%, transparent), 0 6px 12px color-mix(in oklab, var(--shade) 14%, transparent); }
+.v6 .bar__in { display: flex; align-items: center; gap: var(--space-lg); min-height: 72px; }
+.v6 .bar__mark { font-family: var(--font-display); font-size: var(--text-lg); text-decoration: none; margin-right: auto; }
+.v6 .bar__nav { display: flex; gap: var(--space-xs); }
+.v6 .tab { padding: var(--space-xs) var(--space-md); border-radius: 4px 4px 0 0; text-decoration: none; color: var(--ink-2); transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
+.v6 .tab:hover { background: var(--page-2); transform: translateY(-1px); }
+.v6 .tab[aria-current] { background: var(--fibre), var(--ochre-soft); color: var(--ink); box-shadow: var(--lit), var(--cutline); }
+
+/* Hero */
+.v6 .hero { padding-block: var(--space-2xl) var(--space-3xl); }
+.v6 .hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: center; }
+.v6 .hero h1 { font-size: clamp(3rem, 5.4vw + 1rem, 6rem); margin-bottom: var(--space-lg); }
+.v6 .hero__lead { font-size: var(--text-xl); line-height: 1.4; max-width: 30ch; margin-bottom: var(--space-xl); }
+.v6 mark { background: var(--ochre-soft); color: var(--ink); padding: 0 0.2em; border-radius: 2px 3px 2px 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* The pop-up stage: a page with the scene standing on it. */
+.v6 .popup { position: relative; padding-bottom: var(--space-2xl); }
+.v6 .stage {
+  --px: 0; --py: 0;
+  --sky: var(--sky-day); --win: var(--win-day);
+  position: relative; z-index: 1; aspect-ratio: 5 / 4; overflow: hidden; border-radius: 4px 6px 5px 7px;
+  background: var(--sky);
+  box-shadow: var(--cutline), 2px 3px 0 1px var(--wheat-2), var(--contact), 14px 20px 30px color-mix(in oklab, var(--shade) 26%, transparent);
+  transition: background-color 0.8s var(--ease-in-out);
+}
+.v6 .stage[data-evening] { --sky: var(--sky-night); --win: var(--light); }
+.v6 .sky { position: absolute; inset: 0; background: var(--fibre); }
+.v6 .stage::after { content: ''; position: absolute; inset: auto 0 0; height: 22%; background: var(--fibre), var(--wheat); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--cut) 40%, transparent); z-index: 0; }
+.v6 .sun, .v6 .moon { position: absolute; width: 13%; aspect-ratio: 1; border-radius: 50%; box-shadow: var(--lit), var(--cutline), var(--contact); transition: translate 1s var(--paper-up); }
+.v6 .sun { right: 12%; top: 9%; background: var(--fibre), var(--sun); }
+.v6 .sun::after { content: ''; position: absolute; inset: 22%; border-radius: 50%; background: var(--ochre-soft); }
+.v6 .moon { left: 14%; top: 9%; width: 10%; background: var(--fibre), var(--moon); translate: 0 520%; }
+.v6 .stage[data-evening] .sun { translate: 0 520%; transition-timing-function: var(--paper-down); }
+.v6 .stage[data-evening] .moon { translate: 0 0; }
+
+.v6 .layer { position: absolute; left: var(--x); bottom: var(--y); width: var(--w); z-index: 1; translate: calc(var(--px) * var(--d) * -8px + var(--dx, 0px)) calc(var(--py) * var(--d) * -4px + var(--dy, 0px)); transition: translate 0.5s var(--ease-out), filter 0.8s var(--ease-in-out); }
+.v6 .layer[data-drag] { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.v6 .layer[data-dragging] { z-index: 3; cursor: grabbing; transition: filter 0.8s var(--ease-in-out); }
+.v6 .layer[data-dragging] .hinge { transform: perspective(900px) rotateX(-14deg); transition: transform 0.2s var(--ease-out); }
+.v6 .layer[data-dragging] svg { filter: drop-shadow(2px 4px 2px color-mix(in oklab, var(--shade) 40%, transparent)) drop-shadow(14px 20px 14px color-mix(in oklab, var(--shade) 26%, transparent)); }
+.v6 .layer svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(1.5px 2px 1px color-mix(in oklab, var(--shade) 45%, transparent)) drop-shadow(8px 10px 9px color-mix(in oklab, var(--shade) 22%, transparent)); }
+.v6 .hinge { transform-origin: 50% 100%; transition: transform 1s var(--paper-up) calc(var(--i) * 70ms + 120ms); }
+.v6 .stage[data-settled] .hinge { transition-delay: 0s; }
+.v6 .cursor { animation: v6-blink 1s steps(1) infinite; }
+@keyframes v6-blink { 50% { opacity: 0; } }
+
+/* Life: leaves and a paper plane drift across by day, fireflies glow by evening. Each drift row spans the
+   stage, so translateX in % moves the piece across the whole stage. */
+.v6 .drift { position: absolute; inset: 0; z-index: 1; pointer-events: none; transform: translateX(-12%); animation: v6-drift var(--t) linear var(--delay) infinite; transition: opacity 0.8s var(--ease-in-out); }
+.v6 .drift__piece { position: absolute; left: 0; top: var(--top); width: 3.4%; }
+.v6 .drift__piece svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(4px 8px 4px color-mix(in oklab, var(--shade) 22%, transparent)); }
+.v6 .leaf { animation: v6-flutter 2.8s ease-in-out infinite alternate; }
+.v6 .plane { width: 6.5%; animation: v6-glide 5s ease-in-out infinite alternate; }
+.v6 .stage[data-evening] .drift--leaf { opacity: 0; }
+.v6 .firefly { position: absolute; left: var(--fx); top: var(--fy); z-index: 1; width: 7px; height: 7px; border-radius: 50%; background: var(--light); box-shadow: 0 0 10px 4px color-mix(in oklab, var(--light) 60%, transparent); opacity: 0; pointer-events: none; transition: opacity 0.8s var(--ease-in-out); }
+.v6 .stage[data-evening] .firefly { animation: v6-glow 2.4s ease-in-out calc(var(--k) * -0.7s) infinite alternate; }
+@keyframes v6-drift { to { transform: translateX(112%); } }
+@keyframes v6-flutter { from { transform: translateY(-40%) rotate(-28deg); } to { transform: translateY(70%) rotate(24deg); } }
+@keyframes v6-glide { from { transform: translateY(-20%) rotate(-4deg); } to { transform: translateY(30%) rotate(3deg); } }
+@keyframes v6-glow { from { opacity: 0.15; transform: translate(0, 0); } to { opacity: 1; transform: translate(10px, -8px); } }
+.v6 .c { stroke: var(--cut); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.v6 .win { fill: var(--win); transition: fill 0.8s var(--ease-in-out); }
+
+.v6 .layer--hills-far { --x: -2%; --y: 34%; --w: 104%; }
+.v6 .layer--city { --x: 6%; --y: 38%; --w: 58%; }
+.v6 .layer--hills-near { --x: -2%; --y: 15%; --w: 104%; }
+.v6 .layer--desk { --x: 40%; --y: 8%; --w: 50%; }
+.v6 .layer--books { --x: 44%; --y: 28.6%; --w: 11%; }
+.v6 .layer--laptop { --x: 58%; --y: 28.6%; --w: 15%; }
+.v6 .layer--lamp { --x: 76%; --y: 28.6%; --w: 9%; }
+.v6 .layer--plant { --x: 89%; --y: 5%; --w: 9%; }
+.v6 .layer--figure { --x: 17%; --y: 5%; --w: 19%; }
+.v6 .layer--tufts { --x: -2%; --y: -3%; --w: 104%; z-index: 2; }
+.v6 .layer--tufts svg { filter: blur(2.5px); }
+.v6 .stage[data-evening] .layer:not(.layer--lamp) { filter: brightness(0.66) saturate(0.85); }
+
+.v6 .lamp__glow { fill: var(--light); opacity: 0; filter: blur(12px); transition: opacity 0.8s var(--ease-in-out); }
+.v6 .stage[data-evening] .lamp__glow { opacity: 0.55; }
+.v6 .figure__head { transform-box: fill-box; transform-origin: 50% 100%; rotate: calc(var(--px) * 5deg); transition: rotate 0.5s var(--ease-out); }
+
+/* Under the page: the hint, the reset button and the pull tab that sticks out from under it. */
+.v6 .popup__hint { position: absolute; left: var(--space-xs); top: calc(100% - var(--space-2xl) + var(--space-sm)); }
+.v6 .popup__tools { position: absolute; right: var(--space-lg); top: calc(100% - var(--space-2xl) - 4px); display: flex; align-items: flex-start; gap: var(--space-sm); }
+.v6 .popup__tools .pbtn { margin-top: var(--space-sm); }
+.v6 .pulltab {
+  position: relative; display: inline-flex; align-items: center; gap: var(--space-xs);
+  min-height: 48px; padding: var(--space-sm) var(--space-md) var(--space-xs) var(--space-sm); border: 0; border-radius: 0 0 4px 6px;
+  background: var(--fibre), var(--ochre-soft); color: var(--ink); font-family: var(--font-body); font-weight: 600;
+  box-shadow: var(--lit), var(--cutline), var(--contact);
+  transition: translate 0.6s var(--paper-up);
+}
+.v6 .pulltab:hover { translate: 0 2px; }
+.v6 .pulltab[aria-pressed='true'] { translate: 0 10px; background: var(--fibre), var(--kraft); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .v6 .stage:not([data-up]) .hinge { transform: perspective(900px) rotateX(-88deg); }
+  .v6[data-js] .rise:not([data-up]) .rise__hinge { transform: perspective(1200px) rotateX(-72deg); }
+ .v6 .stage:not([data-up]) .hinge { transition-timing-function: var(--paper-down); }
+}
+
+/* Sections */
+.v6 .section { padding-block: var(--space-3xl); }
+.v6 .rise__hinge { height: 100%; transform-origin: 50% 100%; } /* the rise itself is a Web Animation (useRise) */
+
+.v6 .projects { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
+.v6 .projects > li:nth-child(2) { margin-top: var(--space-xl); }
+.v6 .project { display: flex; flex-direction: column; gap: var(--space-lg); padding: var(--space-lg); transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.v6 .project:hover { --lift: -2px; box-shadow: var(--lit), var(--cutline), 1px 2px 0 1px var(--wheat-2), var(--contact), 14px 20px 28px color-mix(in oklab, var(--shade) 26%, transparent); }
+.v6 .project__body { display: grid; gap: var(--space-sm); }
+.v6 .project__body .actions { margin-top: var(--space-xs); gap: var(--space-sm); }
+.v6 .mount { position: relative; padding: var(--space-sm); background: var(--core); rotate: -1deg; box-shadow: var(--cutline), var(--contact); }
+.v6 .mount img { width: 100%; height: auto; aspect-ratio: 1185 / 900; object-fit: cover; }
+.v6 .mount::before, .v6 .mount::after { content: ''; position: absolute; width: 34px; height: 34px; background: var(--kraft-2); box-shadow: var(--contact); }
+.v6 .mount::before { left: -4px; top: -4px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.v6 .mount::after { right: -4px; bottom: -4px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.v6 .slips { display: flex; flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-md); min-height: 150px; align-content: center; background: var(--fibre), var(--wheat); border-radius: 2px 4px 3px 5px; box-shadow: inset 0 1px 3px color-mix(in oklab, var(--shade) 30%, transparent); }
+.v6 .slips li { padding: var(--space-2xs) var(--space-sm); background: var(--fibre), var(--core); font-size: var(--text-sm); font-weight: 600; box-shadow: var(--cutline), var(--contact); rotate: -1.5deg; }
+.v6 .slips li { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.v6 .techs { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
+.v6 .techs li { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.v6 .tech-icon { flex: none; color: var(--ink-2); }
+.v6 .slips li:nth-child(even) { rotate: 1.2deg; background: var(--fibre), var(--ochre-soft); }
+
+.v6 .exp { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: start; }
+.v6 .exp h2 { position: sticky; top: calc(72px + var(--space-xl)); }
+.v6 .notes { position: relative; display: grid; gap: var(--space-lg); }
+.v6 .notes::before { content: ''; position: absolute; left: 22px; top: 0; bottom: 0; border-left: 2px dashed color-mix(in oklab, var(--ink) 55%, transparent); }
+.v6 .note { padding: 0; }
+.v6 .note summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-md); padding: var(--space-md) var(--space-lg); cursor: pointer; list-style: none; }
+.v6 .note summary::-webkit-details-marker { display: none; }
+.v6 .note__date { font-size: var(--text-sm); color: var(--muted); }
+.v6 .note__org { font-weight: 600; font-size: var(--text-lg); }
+.v6 .note__chev { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--page); box-shadow: var(--cutline); transition: rotate var(--dur-short) var(--ease-out); }
+.v6 .note[open] .note__chev { rotate: 180deg; }
+.v6 .note__body { display: grid; gap: var(--space-xs); padding: 0 var(--space-lg) var(--space-lg); margin: 0 var(--space-md) var(--space-md); padding-top: var(--space-md); background: var(--fibre), var(--page); box-shadow: var(--cutline), var(--contact); transform-origin: 50% 0; }
+.v6 .note[open] .note__body { animation: v6-unfold 0.9s var(--paper-up) both; }
+@keyframes v6-unfold { from { transform: perspective(900px) rotateX(-90deg); } }
+
+.v6 .skills { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl); align-items: start; }
+.v6 .tags { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
+.v6 .tag { display: grid; gap: var(--space-xs); padding: var(--space-lg) var(--space-lg) var(--space-lg) calc(var(--space-lg) + var(--space-lg)); height: 100%; }
+.v6 .tags > li:nth-child(odd) .tag { rotate: -0.6deg; }
+.v6 .tags > li:nth-child(even) .tag { rotate: 0.5deg; }
+.v6 .tag__hole { position: absolute; left: 14px; top: 18px; width: 14px; height: 14px; border-radius: 50%; background: var(--page); box-shadow: inset 1px 2px 2px color-mix(in oklab, var(--shade) 50%, transparent), 0 0 0 3px var(--ochre-soft); }
+.v6 .tag--gpa { background: var(--fibre), var(--ochre-soft); }
+.v6 .gpa { font-family: var(--font-display); font-size: clamp(2.5rem, 3vw + 1rem, 3.5rem); line-height: 1; }
+.v6 .certs h3 { margin-bottom: var(--space-lg); }
+.v6 .cert { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) var(--space-md); margin-bottom: -4px; rotate: var(--r); background: var(--fibre), var(--core); transition: rotate var(--dur-short) var(--ease-out), translate var(--dur-short) var(--ease-out); }
+.v6 .cert:hover, .v6 .cert:focus-within { rotate: 0deg; translate: 0 -3px; z-index: var(--z-raised); }
+.v6 .cert > span { display: grid; }
+
+/* Contact: a letter in an envelope on a dark desk. */
+.v6 .contact { padding-block: var(--space-3xl) var(--space-4xl); background: var(--fibre), var(--ink-2); color: var(--core); }
+.v6 .contact h2 { color: var(--core); }
+.v6 .contact .dim { color: color-mix(in oklab, var(--core) 78%, var(--ink-2)); }
+.v6 .contact__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: center; }
+.v6 .contact__text { display: grid; gap: var(--space-lg); }
+.v6 .contact__text h2 { margin-bottom: 0; }
+.v6 .envelope { position: relative; width: min(100%, 480px); aspect-ratio: 3 / 2; margin: 180px auto 0; color: var(--ink); }
+.v6 .envelope__back { position: absolute; inset: 0; border-radius: 3px 4px 3px 5px; background: var(--fibre), var(--kraft-2); box-shadow: var(--cutline), var(--contact), var(--cast); }
+.v6 .letter { position: absolute; left: 6%; right: 6%; top: 6%; height: 86%; z-index: 1; display: grid; align-content: start; gap: var(--space-sm); padding: var(--space-lg); background: var(--fibre), var(--page); translate: 0 0; transition: translate 0.9s var(--paper-up) 0.3s; }
+.v6 .envelope:not([data-open]) .letter { transition: translate 0.6s var(--ease-in-out); }
+.v6 .envelope[data-open] .letter { translate: 0 -62%; }
+.v6 .letter__mail { font-family: var(--font-display); font-size: clamp(1.25rem, 1.2vw + 0.9rem, 1.75rem); overflow-wrap: anywhere; }
+.v6 .letter__row { display: flex; align-items: center; gap: var(--space-sm); }
+.v6 .letter__sign { font-style: italic; color: var(--muted); }
+.v6 .envelope__front { position: absolute; inset: 0; z-index: 2; pointer-events: none; filter: drop-shadow(0 -1px 0 color-mix(in oklab, var(--cut) 70%, transparent)) drop-shadow(0 -2px 3px color-mix(in oklab, var(--shade) 30%, transparent)); }
+.v6 .envelope__front::before { content: ''; position: absolute; inset: 0; border-radius: 0 0 3px 5px; background: var(--fibre), var(--kraft); clip-path: polygon(0 18%, 50% 62%, 100% 18%, 100% 100%, 0 100%); }
+.v6 .envelope__flap { position: absolute; left: 0; right: 0; top: 0; height: 60%; z-index: 3; pointer-events: none; transform-origin: 50% 0; transition: transform 0.6s var(--ease-in-out) 0.5s, z-index 0s linear 0.8s; filter: drop-shadow(0 2px 2px color-mix(in oklab, var(--shade) 40%, transparent)); }
+.v6 .envelope__flap::before { content: ''; position: absolute; inset: 0; background: var(--fibre), var(--kraft); clip-path: polygon(0 0, 100% 0, 100% 30%, 50% 100%, 0 30%); }
+.v6 .envelope[data-open] .envelope__flap { transform: perspective(900px) rotateX(180deg); z-index: 0; transition: transform 0.6s var(--ease-in-out), z-index 0s linear 0.3s; }
+.v6 .envelope__toggle { position: absolute; right: -12px; bottom: -20px; z-index: 4; }
+
+/* Phones and narrow screens */
+@media (max-width: 60rem) {
+  .v6 .hero__grid, .v6 .exp, .v6 .skills, .v6 .contact__in { grid-template-columns: minmax(0, 1fr); }
+  .v6 .projects { grid-template-columns: minmax(0, 1fr); }
+  .v6 .projects > li:nth-child(2) { margin-top: 0; }
+  .v6 .hero { padding-top: var(--space-xl); }
+  .v6 .hero__grid { gap: var(--space-xl); }
+}
+@media (max-width: 40rem) {
+  .v6 .bar__nav { display: none; }
+  .v6 .tags { grid-template-columns: minmax(0, 1fr); }
+  .v6 .envelope { margin-top: 152px; }
+  .v6 .hero .actions { gap: var(--space-xs); }
+}
+
+.v6 :focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+.v6 .contact :focus-visible { outline-color: var(--core); }
+.v6 .letter :focus-visible { outline-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  .v6 *, .v6 *::before, .v6 *::after { animation: none !important; transition: none !important; }
+  .v6 .drift, .v6 .firefly { display: none; }
+}
+
+
+/* Cards bend toward the pointer, like a sheet held by one corner. */
+.v6 [data-tilt] { transform: perspective(900px) translateY(var(--lift, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.3s var(--ease-out), box-shadow var(--dur-short) var(--ease-out), translate 0.45s var(--paper-up); }
+/* The piece Paper Servet is presenting lifts off the page a little. */
+.v6 [data-talk]:not([data-tilt]) { transition: translate 0.45s var(--paper-up); }
+.v6 [data-presented] { translate: 0 -5px; }
+
+
+/* The wax seal on the envelope's flap: it cracks in two and drops away when the envelope opens. */
+.v6 .seal { position: absolute; left: 50%; top: 60%; z-index: 4; width: 64px; height: 64px; translate: -50% -50%; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.v6 .seal__half { position: absolute; inset: 0; background: var(--brick); box-shadow: inset 2px 3px 0 color-mix(in oklab, var(--rose) 60%, transparent), inset -2px -3px 0 color-mix(in oklab, var(--cut) 35%, transparent), 2px 3px 3px color-mix(in oklab, var(--shade) 45%, transparent); transition: transform 0.6s var(--ease-in-out); }
+.v6 .seal__half--l { clip-path: polygon(0 0, 54% 0, 44% 40%, 56% 62%, 46% 100%, 0 100%); }
+.v6 .seal__half--r { clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%, 56% 62%, 44% 40%); }
+.v6 .seal__half { border-radius: 50%; }
+.v6 .seal__mark { position: relative; font-family: var(--font-display); font-size: 1.6rem; color: color-mix(in oklab, var(--brick) 55%, var(--cut)); transition: scale 0.2s var(--ease-out); }
+.v6 .seal:hover .seal__half { transform: scale(1.05); }
+.v6 .envelope[data-open] .seal { pointer-events: none; }
+.v6 .envelope[data-open] .seal__half--l { transform: translate(-30px, 70px) rotate(-50deg) scale(0); }
+.v6 .envelope[data-open] .seal__half--r { transform: translate(30px, 80px) rotate(45deg) scale(0); }
+.v6 .envelope[data-open] .seal__mark { scale: 0; }
+
+/* The Konami code: a paper plane flies out of the book, then the note unfolds from it. */
+.v6 .flight { position: fixed; left: 0; top: 0; z-index: var(--z-modal); width: 120px; pointer-events: none; animation: v6-flight 1.4s cubic-bezier(0.4, 0, 0.3, 1) forwards; }
+.v6 .flight svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(10px 16px 10px color-mix(in oklab, var(--shade) 30%, transparent)); }
+@keyframes v6-flight {
+  0% { transform: translate(70vw, 40vh) rotate(10deg) scale(0.4); }
+  45% { transform: translate(85vw, 12vh) rotate(-25deg) scale(0.9); }
+  80% { transform: translate(45vw, 30vh) rotate(-170deg) scale(1.1); opacity: 1; }
+  100% { transform: translate(calc(50vw - 60px), 42vh) rotate(-180deg) scale(0.6); opacity: 0; }
+}
+.v6 .sheet { max-width: min(30rem, calc(100vw - 2 * var(--gutter))); padding: 0; border: 0; overflow: visible; color: var(--ink); background: none; }
+.v6 .sheet[open] { display: grid; animation: v6-sheet-in 0.5s var(--ease-out) both; }
+.v6 .sheet__top, .v6 .sheet__fold { padding: var(--space-xl); background: var(--fibre), var(--page-2); box-shadow: var(--lit), var(--cutline), var(--contact); }
+.v6 .sheet__top { border-radius: 3px 5px 0 0; }
+.v6 .sheet__fold { display: grid; gap: var(--space-lg); padding-top: var(--space-lg); border-radius: 0 0 4px 6px; transform-origin: 50% 0; animation: v6-unfold-note 0.9s var(--paper-up) 0.35s both; }
+.v6 .sheet h2 { margin: 0; font-size: var(--text-2xl); }
+.v6 .sheet::backdrop { background: color-mix(in oklab, var(--shade) 40%, transparent); }
+@keyframes v6-sheet-in { from { transform: translateY(-6vh) rotate(-6deg) scale(0.6); } }
+@keyframes v6-unfold-note { from { transform: perspective(900px) rotateX(-178deg); } }
+
+/* The page turn on the coil (html[data-turn] is 'on' or 'back' only while a v6 navigation runs).
+   On: the old page is lifted at its free edge, hangs a moment, then swings over on the coil and shades
+   as it turns away; the new page lies beneath in its shadow. Back: the earlier page swings back over. */
+html[data-turn]::view-transition-group(root) { animation-duration: 0.9s; }
+html[data-turn='on']::view-transition-old(root) { z-index: 2; transform-origin: 26px 50%; backface-visibility: hidden; animation: v6-lift 0.9s cubic-bezier(0.45, 0.05, 0.25, 1) both; }
+html[data-turn='on']::view-transition-new(root) { z-index: 1; animation: v6-under 0.9s var(--ease-out) both; }
+html[data-turn='back']::view-transition-old(root) { z-index: 1; animation: v6-cover 0.9s var(--ease-in-out) both; }
+html[data-turn='back']::view-transition-new(root) { z-index: 2; transform-origin: 26px 50%; backface-visibility: hidden; animation: v6-drop 0.9s cubic-bezier(0.3, 0, 0.2, 1) both; }
+::view-transition-group(v6-coil), ::view-transition-group(v6-puppet) { animation: none; }
+@keyframes v6-lift {
+  0% { transform: perspective(2200px) rotateY(0deg); filter: brightness(1); }
+  22% { transform: perspective(2200px) rotateY(-14deg); filter: brightness(1.03); }
+  100% { transform: perspective(2200px) rotateY(-92deg); filter: brightness(0.68); }
+}
+@keyframes v6-under { from { filter: brightness(0.76); } }
+@keyframes v6-drop {
+  0% { transform: perspective(2200px) rotateY(-92deg); filter: brightness(0.68); }
+  82% { transform: perspective(2200px) rotateY(3deg); filter: brightness(1); }
+  100% { transform: perspective(2200px) rotateY(0deg); }
+}
+@keyframes v6-cover { to { filter: brightness(0.78); } }
+
+/* The coil: wire loops over the left edge, each into its punched hole. */
+.v6 .coil { position: fixed; left: 0; top: 0; bottom: 0; z-index: calc(var(--z-sticky) + 1); width: 34px; padding-top: 4px; overflow: hidden; pointer-events: none; view-transition-name: v6-coil; }
+.v6 .coil i { position: relative; display: block; height: 26px; }
+.v6 .coil i::after { content: ''; position: absolute; left: 21px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); box-shadow: inset 1px 1px 2px color-mix(in oklab, var(--shade) 80%, transparent), 0 1px 0 color-mix(in oklab, var(--core) 70%, transparent); }
+.v6 .coil i::before { content: ''; position: absolute; z-index: 1; left: -2px; top: 10px; width: 29px; height: 5px; border-radius: 3px; transform-origin: 100% 50%; rotate: -16deg; background: linear-gradient(to bottom, color-mix(in oklab, var(--slate) 40%, var(--core)), var(--slate) 55%, var(--ink-2)); box-shadow: 1px 2px 2px color-mix(in oklab, var(--shade) 40%, transparent); }
+@media (max-width: 60rem) { .v6 { padding-left: 24px; } }
+
+/* Paper Servet, the puppet along the bottom edge (Puppet.jsx). */
+.v6 .puppet { position: fixed; left: 0; bottom: 2px; z-index: calc(var(--z-sticky) - 1); width: 90px; pointer-events: none; view-transition-name: v6-puppet; }
+.v6 .puppet__body { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.v6 .puppet__flip { display: block; transform: scaleX(var(--face, 1)); transition: transform 0.3s var(--ease-in-out); }
+.v6 .puppet__flip svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(2px 3px 2px color-mix(in oklab, var(--shade) 40%, transparent)); }
+.v6 .puppet__shadow { fill: color-mix(in oklab, var(--shade) 28%, transparent); }
+.v6 .puppet__pin circle { fill: url(#pp-brass); stroke: color-mix(in oklab, var(--ochre-2) 70%, var(--cut)); stroke-width: 0.6; }
+.v6 .puppet__pin path { stroke: color-mix(in oklab, var(--ochre-2) 50%, var(--cut)); stroke-width: 0.7; stroke-linecap: round; }
+.v6 .puppet__glasses, .v6 .glasses { fill: color-mix(in oklab, var(--core) 22%, transparent); stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; }
+.v6 .glasses { stroke-width: 1.8; }
+.v6 .puppet__glasses path, .v6 .glasses path { fill: none; }
+.v6 .puppet__mouth-open { display: none; }
+.v6 .puppet__mouth[data-open] .puppet__mouth-open { display: inline; }
+.v6 .puppet__mouth[data-open] .puppet__mouth-shut { display: none; }
+.v6 .puppet__eyes { transform-box: fill-box; transform-origin: center; animation: v6-blink 5.5s infinite; }
+@keyframes v6-blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+.v6 .puppet__bubble { position: absolute; left: 0; bottom: calc(100% + 12px); width: min(30ch, calc(100dvw - 16px)); min-height: 2.6em; padding: var(--space-sm) var(--space-md); border-radius: 3px 5px 4px 6px; background: var(--fibre), var(--page-2); box-shadow: var(--lit), var(--cutline), var(--contact), var(--cast); font-size: var(--text-sm); line-height: 1.4; transform-origin: var(--tail, 50%) 100%; scale: 0; transition: scale 0.35s var(--paper-up); }
+.v6 .puppet__bubble::after { content: ''; position: absolute; left: calc(var(--tail, 50%) - 8px); top: calc(100% - 1px); width: 16px; height: 10px; background: var(--page-2); clip-path: polygon(0 0, 100% 0, 40% 100%); }
+.v6 .puppet[data-talking] .puppet__bubble { scale: 1; }
+.v6 .puppet__body:focus-visible { outline-offset: 4px; }
+.v6 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 40rem) { .v6 .puppet { width: 56px; } }
