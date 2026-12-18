@@ -18,10 +18,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .skip { position: absolute; left: var(--space-md); top: -100px; z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); }
 .skip:focus-visible { top: var(--space-md); }
 
-/* Temporary version picker. */
-.switcher { position: fixed; left: 50%; bottom: var(--space-md); translate: -50% 0; z-index: var(--z-toast); display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--color-ink); font-family: var(--font-body); font-size: var(--text-xs); }
-.switcher a { padding: 6px 12px; border-radius: 999px; color: var(--color-paper); text-decoration: none; white-space: nowrap; }
-.switcher a:hover { background: color-mix(in oklab, var(--color-paper) 18%, transparent); }
-.switcher a[aria-current] { background: var(--color-paper); color: var(--color-ink); }
-
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

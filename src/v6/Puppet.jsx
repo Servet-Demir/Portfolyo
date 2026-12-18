@@ -43,6 +43,7 @@ export default function Puppet({ lines, label, pokes }) {
     let target = null
     let hovered = null
     let hoverAt = 0
+    let leftAt = 0 // fare parçalardan çıktığı an; 0 = hâlâ bir parçanın üstünde
     const said = new Map() // key -> time last introduced
     let talk = null // { key, line, t0, done }
     let presented = null
@@ -70,7 +71,12 @@ export default function Puppet({ lines, label, pokes }) {
     let seen = []
     let seenAt = -1e9
     const pick = (now) => {
-      if (hovered && now - hoverAt > 250 && document.contains(hovered)) return hovered
+      // parça sunulurken 5px kalkar; fare kenardaysa boşluğa düşer. Hover'ı hemen bırakma, yoksa gidip gelir.
+      if (hovered && leftAt && now - leftAt > 700) hovered = null
+      if (hovered && document.contains(hovered)) {
+        if (now - hoverAt > 250) return hovered
+        if (target) return target // fare parçalar üstünden geçerken başka yere yürüme
+      }
       if (now - seenAt > 150) {
         seen = inView()
         seenAt = now
@@ -86,11 +92,15 @@ export default function Puppet({ lines, label, pokes }) {
     }
 
     const onOver = (e) => {
+      if (e.pointerType === 'touch' || el.contains(e.target)) return // kuklanın kendisi hover'ı bozmasın
       const n = e.target.closest?.('[data-talk]')
-      if (n && n !== hovered && e.pointerType !== 'touch') {
-        hovered = n
-        hoverAt = performance.now()
-      } else if (!n) hovered = null
+      if (n) {
+        leftAt = 0
+        if (n !== hovered) {
+          hovered = n
+          hoverAt = performance.now()
+        }
+      } else if (hovered && !leftAt) leftAt = performance.now()
     }
     addEventListener('pointerover', onOver)
 
@@ -126,7 +136,10 @@ export default function Puppet({ lines, label, pokes }) {
         v = 0
       } else {
         // walk: ease up to pace, slow down on arrival (a soft spring, never a snap)
-        const pace = Math.min(h * 2.2, Math.abs(dx) * 3.2) * Math.sign(dx)
+        // varışa çok yakınsa dur: yayın küçük taşmaları onu ileri geri titretmesin
+        const pace = Math.abs(dx) < 6 ? 0 : Math.min(h * 2.2, Math.abs(dx) * 3.2) * Math.sign(dx)
+        // yön değişince eski yöne kaymaya devam etmesin, yerinde dönsün
+        if (pace && v && Math.sign(pace) !== Math.sign(v)) v = 0
         v += (pace - v) * Math.min(1, dt * 6)
         x += v * dt
       }
@@ -245,6 +258,8 @@ export default function Puppet({ lines, label, pokes }) {
             <g transform="translate(30 82)">
               <g ref={ref('armB')}>
                 <rect x="-4.5" y="-2" width="9" height="42" rx="4.5" style={{ fill: 'var(--skin)' }} filter="url(#pc-lit)" />
+                <path d="M-7-6q7-3 14 0l1 16q-8 2-16 0Z" style={{ fill: 'var(--tee)' }} filter="url(#pc-lit)" />
+                <path d="M-7.6 9.6q7.6 2 15.2 0" stroke="var(--tee-2)" strokeWidth="1.6" fill="none" />
               </g>
             </g>
             <g transform="translate(43 126)">
@@ -254,9 +269,9 @@ export default function Puppet({ lines, label, pokes }) {
                 <path d="M-6 61h20" stroke="var(--rose)" strokeWidth="2" />
               </g>
             </g>
-            {/* body */}
+            {/* gövde; kollar kalkınca onlarla dönsün diye tişört kolları kolların üstünde */}
             <path d="M45 62h10v12H45Z" style={{ fill: 'var(--skin)' }} />
-            <path filter="url(#pc-lit)" style={{ fill: 'var(--tee)' }} d="M31 74q19-8 38 0l9 15-8 5-2-4v40H32V90l-2 4-8-5Z" />
+            <path filter="url(#pc-lit)" style={{ fill: 'var(--tee)' }} d="M32 74q18-7 36 0q4 2 4 8l-4 6v46H32V88l-4-6q0-6 4-8Z" />
             <path d="M33 118h34" stroke="var(--tee-2)" strokeWidth="3" />
             {/* head on a neck pin */}
             <g transform="translate(50 70)">
@@ -291,7 +306,8 @@ export default function Puppet({ lines, label, pokes }) {
             <g transform="translate(70 82)">
               <g ref={ref('armF')}>
                 <rect x="-4.5" y="-2" width="9" height="42" rx="4.5" style={{ fill: 'var(--skin)' }} filter="url(#pc-lit)" />
-                <path d="M-6-4h12v12H-6Z" style={{ fill: 'var(--tee)' }} />
+                <path d="M-7-6q7-3 14 0l1 16q-8 2-16 0Z" style={{ fill: 'var(--tee)' }} filter="url(#pc-lit)" />
+                <path d="M-7.6 9.6q7.6 2 15.2 0" stroke="var(--tee-2)" strokeWidth="1.6" fill="none" />
               </g>
             </g>
             {/* brass split pins at every joint: neck, both shoulders, both hips */}
