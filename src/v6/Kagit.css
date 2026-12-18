@@ -256,6 +256,22 @@ html:has(.v6) { scrollbar-color: var(--wood-2) var(--page); }
 .v6 .cert:hover, .v6 .cert:focus-within { rotate: 0deg; translate: 0 -3px; z-index: var(--z-raised); }
 .v6 .cert > span { display: grid; }
 
+/* GitHub: bir yıllık katkılar kareli kâğıda boyanmış gibi. */
+.v6 .gh { display: grid; gap: var(--space-lg); padding: var(--space-xl); background: var(--fibre), var(--core); rotate: -0.3deg; }
+.v6 .gh__total { font-family: var(--font-display); font-size: var(--text-2xl); }
+.v6 .gh__grid { display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column; grid-auto-columns: minmax(9px, 1fr); gap: 3px; overflow-x: auto; scrollbar-width: thin; padding: 6px; background-image: linear-gradient(color-mix(in oklab, var(--teal) 18%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--teal) 18%, transparent) 1px, transparent 1px); background-size: 12px 12px; box-shadow: var(--cutline); }
+.v6 .gh__grid > :first-child { grid-row-start: var(--pad); }
+.v6 .gh__grid > span { aspect-ratio: 1; border-radius: 2px; background: color-mix(in oklab, var(--page-2) 70%, transparent); }
+.v6 .gh__grid > [data-l='1'] { background: var(--ochre-soft); }
+.v6 .gh__grid > [data-l='2'] { background: var(--ochre); }
+.v6 .gh__grid > [data-l='3'] { background: var(--brick); }
+.v6 .gh__grid > [data-l='4'] { background: var(--brick-ink); }
+.v6 .gh__events { display: grid; gap: var(--space-xs); }
+.v6 .gh__events li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); padding-bottom: var(--space-xs); border-bottom: 1px dashed color-mix(in oklab, var(--line) 40%, transparent); }
+.v6 .gh__events a { font-weight: 600; color: var(--brick-ink); }
+.v6 .gh__events time { margin-left: auto; }
+.v6 .gh__link { justify-self: start; }
+
 /* Contact: a letter in an envelope on a dark desk. */
 .v6 .contact { padding-block: var(--space-3xl) var(--space-4xl); background: var(--fibre), var(--ink-2); color: var(--core); }
 .v6 .contact h2 { color: var(--core); }

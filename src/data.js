@@ -116,6 +116,14 @@ const tr = {
     orgLabel: 'Veren kurum',
     verify: 'Doğrula',
   },
+  github: {
+    title: 'GitHub’da neler yapıyorum?',
+    total: (n) => `Son bir yılda ${n} katkı`,
+    recent: 'Son hareketler',
+    kinds: { push: 'Kod gönderdim', opened: 'PR açtım', merged: 'PR birleştirdim', closed: 'PR kapattım' },
+    profile: 'GitHub profilime bak',
+    failed: 'GitHub verisi şu an yüklenemedi.',
+  },
   certificates: [
     { name: 'Introduction to Front-End Development', org: 'Meta', url: certUrls.frontend },
     { name: 'Database Design and Basic SQL in PostgreSQL', org: 'University of Michigan', url: certUrls.sql },
@@ -227,6 +235,14 @@ const en = {
     certsLabel: 'Certificate',
     orgLabel: 'Issued by',
     verify: 'Verify',
+  },
+  github: {
+    title: 'What am I doing on GitHub?',
+    total: (n) => `${n} contributions in the last year`,
+    recent: 'Recent activity',
+    kinds: { push: 'Pushed code', opened: 'Opened a PR', merged: 'Merged a PR', closed: 'Closed a PR' },
+    profile: 'See my GitHub profile',
+    failed: 'GitHub data could not be loaded right now.',
   },
   certificates: tr.certificates,
   contact: {

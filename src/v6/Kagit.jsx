@@ -788,6 +788,78 @@ function Skills({ t }) {
   )
 }
 
+// Bir yıllık katkılar ve son açık hareketler kendi Vercel fonksiyonumuzdan (api/github.js) gelir, sekme
+// oturumu boyunca saklanır. İki parçadan biri eksik olabilir; hiç cevap yoksa yalnız profil linki görünür.
+function useGithub() {
+  const [data, setData] = useState(() => JSON.parse(sessionStorage.getItem('gh') || 'null'))
+  useEffect(() => {
+    if (data) return
+    fetch('/api/github')
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d) => {
+        if (d.days && d.events.length) sessionStorage.setItem('gh', JSON.stringify(d)) // kısmi cevap bir sonraki ziyarette yeniden denenir
+        setData(d)
+      })
+      .catch(() => setData(false))
+  }, [data])
+  return data
+}
+
+function ago(iso, lang) {
+  const days = Math.round((new Date(iso) - Date.now()) / 864e5)
+  return new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(days, 'day')
+}
+
+function Github({ t, lang }) {
+  const g = t.github
+  const data = useGithub()
+  const pad = data?.days ? new Date(data.days[0][0]).getUTCDay() : 0 // takvim Pazar satırından başlar
+  return (
+    <section id="s-github" className="section" aria-labelledby="gh-title">
+      <div className="container">
+        <h2 id="gh-title">{g.title}</h2>
+        <div className="gh card" data-talk="github">
+          {data ? (
+            <>
+              {data.days && (
+                <>
+                  <p className="gh__total">{g.total(data.total)}</p>
+                  {/* dar ekranda yıl yatay kayar; en yeni haftalardan başlar */}
+                  <div className="gh__grid" style={{ '--pad': pad + 1 }} aria-hidden="true" ref={(el) => el && (el.scrollLeft = el.scrollWidth)}>
+                    {data.days.map(([date, count, level]) => (
+                      <span key={date} data-l={level} title={`${date}: ${count}`} />
+                    ))}
+                  </div>
+                </>
+              )}
+              {data.events.length > 0 && (
+                <>
+                  <h3>{g.recent}</h3>
+                  <ul className="gh__events">
+                    {data.events.map((e) => (
+                      <li key={e.at + e.kind}>
+                        <span>{g.kinds[e.kind]}</span>
+                        <a href={`https://github.com/${e.repo}`}>{e.repo.split('/')[1]}</a>
+                        <time className="dim small" dateTime={e.at}>{ago(e.at, lang)}</time>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </>
+          ) : (
+            data === false && <p className="dim">{g.failed}</p>
+          )}
+          <a className="pbtn gh__link" href={t.profile.github}>
+            <Icon name="github" size={18} />
+            {g.profile}
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function Contact({ t, u }) {
   const [done, copy] = useCopy()
   // Scrolling opens it: the seal breaks once the envelope is mostly in view, and it closes again when
@@ -939,6 +1011,7 @@ export default function Kagit() {
         <Projects t={t} />
         <Experience t={t} />
         <Skills t={t} />
+        <Github t={t} lang={lang} />
       </main>
       <Contact t={t} u={u} />
       {flight > 0 && (
