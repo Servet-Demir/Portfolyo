@@ -1,16 +1,49 @@
-# React + Vite
+# Servet Demir, portfolyo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Kişisel portfolyo sitem: [servetdemir.com](https://servetdemir.com). Spiralli bir kağıt defter gibi tasarlandı; projelerimi, deneyimimi, kullandığım araçları ve GitHub katkılarımı gösterir.
 
-Currently, two official plugins are available:
+## Özellikler
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Türkçe ve İngilizce içerik; dil tarayıcıdan seçilir, düğmeyle değişir.
+- Açılır kitap sahnesi, sürüklenebilir parçalar ve bölümleri anlatan kağıt kukla.
+- Defter sayfası gibi çevrilen bölüm geçişleri (View Transitions API).
+- Kapatılabilen kağıt sesleri.
+- Bir yıllık GitHub katkıları ve son hareketler, kendi Vercel fonksiyonumdan.
+- Azaltılmış hareket tercihine (`prefers-reduced-motion`) uyum.
 
-## React Compiler
+## Teknolojiler
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+React, Vite, CSS ve Vercel Functions. Rafa kaldırılan Voxel teması (`src/v5`) Three.js kullanır.
 
-## Expanding the ESLint configuration
+## Çalıştırma
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```sh
+npm install
+npm run dev
+```
+
+| Komut | Ne yapar |
+|---|---|
+| `npm run dev` | Geliştirme sunucusunu açar |
+| `npm run build` | `dist/` klasörüne derler |
+| `npm run preview` | Derlenen siteyi yerelde gösterir |
+| `npm run lint` | ESLint çalıştırır |
+
+`npm run dev`, `/api/github` adresini sunmaz; GitHub bölümünde yalnız profil bağlantısı görünür. Fonksiyonu yerelde denemek için `npx vercel dev` kullanın.
+
+## Ortam değişkeni
+
+| Ad | Açıklama |
+|---|---|
+| `GITHUB_TOKEN` | `api/github.js` için, yalnız herkese açık veriyi okuyan fine-grained GitHub token'ı |
+
+## Klasörler
+
+| Yol | İçerik |
+|---|---|
+| `src/data.js` | Sitedeki Türkçe ve İngilizce metinler |
+| `src/v6/` | Yayındaki Kağıt teması |
+| `src/v5/`, `src/avatar/` | Rafa kaldırılan Voxel teması ve [SameDesk](https://github.com/berkaycinar-dev/SameDesk) için yazdığım avatar |
+| `src/router.js` | Bölüm adresleri (`/projects`, `/github` gibi) |
+| `api/github.js` | GitHub verisini getiren Vercel fonksiyonu |
+| `public/` | CV, simge ve SameDesk görselleri |

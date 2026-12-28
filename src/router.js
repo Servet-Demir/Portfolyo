@@ -6,6 +6,7 @@ export const sections = {
   projects: 's-projects',
   experience: 's-experience',
   skills: 's-skills',
+  github: 's-github',
   contact: 's-contact',
 }
 

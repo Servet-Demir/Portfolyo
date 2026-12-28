@@ -281,10 +281,10 @@ html:has(.v6) { scrollbar-color: var(--wood-2) var(--page); }
 .v6 .contact__text h2 { margin-bottom: 0; }
 .v6 .envelope { position: relative; width: min(100%, 480px); aspect-ratio: 3 / 2; margin: 180px auto 0; color: var(--ink); }
 .v6 .envelope__back { position: absolute; inset: 0; border-radius: 3px 4px 3px 5px; background: var(--fibre), var(--kraft-2); box-shadow: var(--cutline), var(--contact), var(--cast); }
-.v6 .letter { position: absolute; left: 6%; right: 6%; top: 6%; height: 86%; z-index: 1; display: grid; align-content: start; gap: var(--space-sm); padding: var(--space-lg); background: var(--fibre), var(--page); translate: 0 0; transition: translate 0.9s var(--paper-up) 0.3s; }
+.v6 .letter { container-type: inline-size; position: absolute; left: 6%; right: 6%; top: 6%; height: 86%; z-index: 1; display: grid; align-content: start; gap: var(--space-sm); padding: var(--space-lg); background: var(--fibre), var(--page); translate: 0 0; transition: translate 0.9s var(--paper-up) 0.3s; }
 .v6 .envelope:not([data-open]) .letter { transition: translate 0.6s var(--ease-in-out); }
 .v6 .envelope[data-open] .letter { translate: 0 -62%; }
-.v6 .letter__mail { font-family: var(--font-display); font-size: clamp(1.25rem, 1.2vw + 0.9rem, 1.75rem); overflow-wrap: anywhere; }
+.v6 .letter__mail { font-family: var(--font-display); font-size: min(1.75rem, 6.7cqi); /* adres mektubun genişliğine göre tek satıra sığar */ overflow-wrap: anywhere; }
 .v6 .letter__row { display: flex; align-items: center; gap: var(--space-sm); }
 .v6 .letter__sign { font-style: italic; color: var(--muted); }
 .v6 .envelope__front { position: absolute; inset: 0; z-index: 2; pointer-events: none; filter: drop-shadow(0 -1px 0 color-mix(in oklab, var(--cut) 70%, transparent)) drop-shadow(0 -2px 3px color-mix(in oklab, var(--shade) 30%, transparent)); }
@@ -301,6 +301,10 @@ html:has(.v6) { scrollbar-color: var(--wood-2) var(--page); }
   .v6 .projects > li:nth-child(2) { margin-top: 0; }
   .v6 .hero { padding-top: var(--space-xl); }
   .v6 .hero__grid { gap: var(--space-xl); }
+  /* beş sekme tablette de taşmadan sığsın */
+  .v6 .bar__in { gap: var(--space-md); }
+  .v6 .bar__nav { gap: 0; }
+  .v6 .tab { padding-inline: var(--space-xs); }
 }
 @media (max-width: 40rem) {
   .v6 .bar__nav { display: none; }

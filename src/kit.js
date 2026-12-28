@@ -25,7 +25,7 @@ export const ui = {
     talk: {
       hero: 'Merhaba, ben Servet. Gel, defterimi birlikte gezelim.',
       desk: 'Bu benim masam. Parçaları sürükleyebilirsin.',
-      samedesk: 'SameDesk’in 3D odalarını ve avatar atölyesini ben yaptım.',
+      samedesk: 'SameDesk’in 3D odaları, avatar atölyesi ve arayüzünün önemli bir bölümü benden.',
       'pts-api': 'Maaşı hesaplayan bir Spring Boot API’si; stajda yazdım.',
       'pts-ui': 'Aynı sistemin React yüzü, API’ye Axios ile bağlanıyor.',
       exp0: 'ISSD’de Personel Takip Sistemi üzerinde çalıştım.',
@@ -76,7 +76,7 @@ export const ui = {
     talk: {
       hero: 'Hi, I’m Servet. Come and look through my notebook.',
       desk: 'This is my desk. You can drag the pieces.',
-      samedesk: 'I built SameDesk’s 3D rooms and its avatar workshop.',
+      samedesk: 'I built SameDesk’s 3D rooms, its avatar workshop and a good part of its interface.',
       'pts-api': 'A Spring Boot API that works out the payroll; I wrote it as an intern.',
       'pts-ui': 'The same system’s React face, talking to the API through Axios.',
       exp0: 'At ISSD I worked on a staff tracking system.',

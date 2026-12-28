@@ -609,6 +609,7 @@ function Bar({ t, u, lang, setLang, active }) {
           {link('projects', t.nav.projects)}
           {link('experience', t.nav.experience)}
           {link('skills', t.nav.skills)}
+          {link('github', t.nav.github)}
           {link('contact', t.nav.contact)}
         </nav>
         <SoundToggle u={u} />

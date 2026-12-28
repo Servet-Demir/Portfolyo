@@ -31,7 +31,7 @@ const tr = {
     description: 'Servet Demir, Java, Spring Boot ve React ile çalışan, staj arayan yazılım mühendisliği öğrencisi.',
   },
   profile: shared,
-  nav: { projects: 'Projeler', experience: 'Deneyim', skills: 'Araçlar', contact: 'İletişim', lang: 'English', langLabel: 'Switch to English' },
+  nav: { projects: 'Projeler', experience: 'Deneyim', skills: 'Araçlar', github: 'GitHub', contact: 'İletişim', lang: 'English', langLabel: 'Switch to English' },
   hero: {
     line: 'OSTİM Teknik’te 3. sınıf yazılım mühendisliği öğrencisiyim; staj arıyorum.',
     mark: 'staj arıyorum',
@@ -54,8 +54,8 @@ const tr = {
         name: 'SameDesk',
         year: '2026',
         kind: 'Takım projesi, 4 kişi',
-        line: 'Kamerasız birlikte çalışma odaları. 3D odaları, avatar atölyesini ve arayüzün bir kısmını ben yaptım.',
-        stack: 'Three.js, JavaScript',
+        line: 'Kamerasız birlikte çalışma odaları. 3D odaları ve avatar atölyesini geliştirdim; oda oluşturma, kişisel oda, profil, hesap ve ayarlar sayfalarının arayüzünü de ben yazdım.',
+        stack: 'React, Three.js, React Three Fiber, Vite',
         links: projectLinks.samedesk,
       },
       {
@@ -151,7 +151,7 @@ const en = {
     description: 'Servet Demir, a software engineering student working with Java, Spring Boot and React, looking for an internship.',
   },
   profile: shared,
-  nav: { projects: 'Projects', experience: 'Experience', skills: 'Tools', contact: 'Contact', lang: 'Türkçe', langLabel: 'Türkçeye geç' },
+  nav: { projects: 'Projects', experience: 'Experience', skills: 'Tools', github: 'GitHub', contact: 'Contact', lang: 'Türkçe', langLabel: 'Türkçeye geç' },
   hero: {
     line: 'Third-year software engineering student at OSTİM Technical, looking for an internship.',
     mark: 'looking for an internship',
@@ -174,8 +174,8 @@ const en = {
         name: 'SameDesk',
         year: '2026',
         kind: 'Team project, four people',
-        line: 'Camera-free co-working rooms. I built the 3D rooms, the avatar workshop and part of the interface.',
-        stack: 'Three.js, JavaScript',
+        line: 'Camera-free co-working rooms. I built the 3D rooms and the avatar workshop, and wrote the interface of the room creation, personal room, profile, account and settings pages.',
+        stack: 'React, Three.js, React Three Fiber, Vite',
         links: projectLinks.samedesk,
       },
       {
