@@ -210,10 +210,10 @@ export default function Puppet({ lines, label, pokes }) {
       else {
         // walk: ease up to pace, slow down on arrival (a soft spring, never a snap)
         // varışa çok yakınsa dur: yayın küçük taşmaları onu ileri geri titretmesin
-        const pace = Math.abs(dx) < 6 ? 0 : Math.min(h * 7, Math.abs(dx) * 7) * Math.sign(dx)
+        const pace = Math.abs(dx) < 6 ? 0 : Math.min(h * 2.2, Math.abs(dx) * 3.2) * Math.sign(dx)
         // yön değişince eski yöne kaymaya devam etmesin, yerinde dönsün
         if (pace && v && Math.sign(pace) !== Math.sign(v)) v = 0
-        v += (pace - v) * Math.min(1, dt * 12)
+        v += (pace - v) * Math.min(1, dt * 6)
         if (!pace && Math.abs(v) < 2) v = 0
         x += v * dt
       }
@@ -222,7 +222,7 @@ export default function Puppet({ lines, label, pokes }) {
 
       // all but there: introduce the piece. Mid-scroll he waits until the piece has held for a moment,
       // and a line he was poked into saying gets finished first.
-      const near = still || Math.abs(dx) < 60
+      const near = still || Math.abs(dx) < 120
       if (due && target && near && (settled || now - targetAt > 300) && (!talk || (talk.done && now - talk.done > 1200))) {
         due = false
         const line = linesRef.current[target.dataset.talk]

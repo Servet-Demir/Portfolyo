@@ -69,6 +69,7 @@ function useRise(rootRef) {
   }, [rootRef])
 }
 
+// Anahtarı dile göre değişmemeli: yeniden oluşan kartı useRise tanımaz, kart katlı kalır.
 function Rise({ i, children }) {
   return (
     <li className="rise" style={{ '--i': i }}>
@@ -691,7 +692,7 @@ function Experience({ t }) {
         <h2 id="exp-title">{t.experience.title}</h2>
         <ol className="notes">
           {t.experience.rows.map((r, i) => (
-            <Rise key={r.org} i={i}>
+            <Rise key={i} i={i}>
               <details className="card note" data-talk={`exp${i}`} open onToggle={(e) => paper.flap(0.3, e.currentTarget.open, `note-${i}`)}>
                 <summary>
                   <span className="note__date num">
@@ -729,7 +730,7 @@ function Skills({ t }) {
         <div className="skills">
           <ul className="tags">
             {t.skills.groups.map((g, i) => (
-              <Rise key={g.group} i={i}>
+              <Rise key={i} i={i}>
                 <div className="card tag" data-tilt data-talk={`tag${i}`}>
                   <span className="tag__hole" aria-hidden="true" />
                   <h3>{g.group}</h3>
