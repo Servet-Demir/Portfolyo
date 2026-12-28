@@ -4,7 +4,7 @@
 
 const shared = {
   name: 'Servet Demir',
-  email: 'ornek@eposta.com', // placeholder until the real address goes live
+  email: 'demirservet586@gmail.com',
   github: 'https://github.com/Servet-Demir',
   linkedin: 'https://linkedin.com/in/servetdemir',
   cv: '/Servet_Demir_CV.pdf',
