@@ -6,8 +6,10 @@ import { paper } from './sound'
 // (anything marked data-talk), turns to it, lifts an arm toward it and says one line about it; the
 // piece lifts a little while he presents it. His mouth opens on the vowels as the line types out.
 // Several pieces in view (the three project cards, the skill tags) he introduces one after another,
-// walking between them; hovering a piece calls him over. He never stands on the pages.
-// One rAF loop writes transforms straight to the SVG, so React never re-renders per frame.
+// walking between them; hovering a piece calls him over at once, scrolling sends him to the piece
+// nearest the middle of the window. He never stands on the pages.
+// One rAF loop writes transforms straight to the SVG, so React never re-renders per frame; with
+// nothing to do the loop sleeps and only looks around twice a second.
 // Reduced motion: he stands still under the piece and the line appears whole.
 
 const VOWELS = /[aeıioöuüâîûAEIİOÖUÜ]/
@@ -17,92 +19,142 @@ const AGAIN = 30000 // a piece he has introduced waits this long before he intro
 
 export default function Puppet({ lines, label, pokes }) {
   const root = useRef(null)
-  const parts = useRef({})
   const text = useRef(null)
   const live = useRef(null)
   const linesRef = useRef(lines)
   const pokesRef = useRef(pokes)
   const pokeRef = useRef(() => {})
+  const resetRef = useRef(() => {})
 
   useEffect(() => {
     linesRef.current = lines
     pokesRef.current = pokes
+    resetRef.current()
   }, [lines, pokes])
 
   useEffect(() => {
     const el = root.current
-    const p = parts.current
+    const p = Object.fromEntries([...el.querySelectorAll('[data-part]')].map((n) => [n.dataset.part, n]))
+    const bubble = text.current.parentElement
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const size = () => (innerWidth < 640 ? 112 : 180) // puppet height in px
-    const W = () => size() / 2 // his width: the art is 100 x 200
+    let h // puppet height in px
+    let half // half his width: the art is 100 x 200
+    let bw // bubble width, fixed in CSS
+    const measure = () => {
+      h = innerWidth < 640 ? 112 : 180
+      half = h / 4
+      bw = bubble.offsetWidth
+    }
+    measure()
 
     let x = -80 // he walks in from the left edge
     let v = 0
     let phase = 0
     let face = 1
+    let arm = 0
     let target = null
+    let due = false // hedefe varınca konuşacak
+    let targetAt = 0
     let hovered = null
     let hoverAt = 0
     let leftAt = 0 // fare parçalardan çıktığı an; 0 = hâlâ bir parçanın üstünde
+    let mouse = null // son fare konumu; kaydırınca altına hangi parçanın geldiğine bakmak için
+    let scrolledAt = -1e9
+    let rehit = false
+    let hitAt = 0
     const said = new Map() // key -> time last introduced
     let talk = null // { key, line, t0, done }
     let presented = null
     let poke = 0
 
+    // yalnız değişen değer DOM'a yazılır: aynı değeri yazmak bile tarayıcıya iş çıkarır
+    const was = {}
+    const put = (key, value, write) => {
+      if (was[key] === value) return
+      was[key] = value
+      write(value)
+    }
+    const type = (s) => put('text', s, () => (text.current.textContent = s))
+    const turn = (k, deg) => put(k, deg.toFixed(1), (a) => p[k].setAttribute('transform', `rotate(${a})`))
+
     const say = (key, line, now) => {
       talk = { key, line, t0: now, done: 0 }
-      said.set(key, now)
       live.current.textContent = line // screen readers get the whole line once
-      if (still) text.current.textContent = line
+      if (still) type(line)
+    }
+    const hush = () => {
+      talk = null
+      type('')
     }
 
-    // what is in view: pieces whose box crosses the middle band of the window, in reading order
+    // what is in view: pieces whose box crosses the middle band of the window, in reading order,
+    // each with its distance to the middle. The current one counts as long as it is on screen.
     const inView = () => {
       const lo = innerHeight * 0.2
       const hi = innerHeight * 0.72
+      const mid = (lo + hi) / 2
       return [...document.querySelectorAll('[data-talk]')]
-        .map((n) => [n, n.getBoundingClientRect()])
-        .filter(([, r]) => r.bottom > lo && r.top < hi && r.width > 0)
-        .sort(([, a], [, b]) => (Math.abs(a.top - b.top) < 40 ? a.left - b.left : a.top - b.top))
-        .map(([n]) => n)
+        .map((n) => ({ n, r: n.getBoundingClientRect() }))
+        .filter(({ n, r }) => r.width > 0 && ((r.bottom > lo && r.top < hi) || (n === target && r.bottom > 0 && r.top < innerHeight)))
+        .sort(({ r: a }, { r: b }) => (Math.abs(a.top - b.top) < 40 ? a.left - b.left : a.top - b.top))
+        .map(({ n, r }) => ({ n, gap: Math.max(0, r.top - mid, mid - r.bottom) }))
     }
 
     // measuring every piece is a layout read: do it a few times a second, not every frame
     let seen = []
     let seenAt = -1e9
+    let pickedY = scrollY
     const pick = (now) => {
       // parça sunulurken 5px kalkar; fare kenardaysa boşluğa düşer. Hover'ı hemen bırakma, yoksa gidip gelir.
-      if (hovered && leftAt && now - leftAt > 700) hovered = null
-      if (hovered && document.contains(hovered)) {
-        if (now - hoverAt > 250) return hovered
-        if (target) return target // fare parçalar üstünden geçerken başka yere yürüme
-      }
-      if (now - seenAt > 150) {
+      if (hovered && (!hovered.isConnected || (leftAt && now - leftAt > 700))) hovered = null
+      if (hovered) return now - hoverAt > 80 || !target ? hovered : target // fare geçip giderken peşine takılma
+      if (now - seenAt > 100) {
         seen = inView()
         seenAt = now
       }
-      const list = seen
-      if (!list.length) return target
+      if (!seen.length) return target
+      const at = seen.findIndex((s) => s.n === target)
+      // sayfa kaydı ya da parça ekrandan çıktı: ekranın ortasına en yakın olana git
+      if (at < 0 || Math.abs(scrollY - pickedY) > 80) {
+        pickedY = scrollY
+        const near = Math.min(...seen.map((s) => s.gap)) + 40
+        return at >= 0 && seen[at].gap <= near ? target : seen.find((s) => s.gap <= near).n
+      }
       // keep the current one while he is still talking about it or lingering
-      if (target && list.includes(target) && (!talk || talk.key !== target.dataset.talk || !talk.done || now - talk.done < DWELL)) return target
-      const fresh = list.filter((n) => now - (said.get(n.dataset.talk) ?? -Infinity) > AGAIN)
-      if (!fresh.length) return list.includes(target) ? target : list[0]
-      const after = target ? fresh.find((n) => list.indexOf(n) > list.indexOf(target)) : null
-      return after ?? fresh[0]
+      if (due || (talk && (!talk.done || now - talk.done < DWELL))) return target
+      const fresh = (s) => now - (said.get(s.n.dataset.talk) ?? -Infinity) > AGAIN
+      return (seen.slice(at + 1).find(fresh) ?? seen.find(fresh))?.n ?? target
     }
 
-    const onOver = (e) => {
-      if (e.pointerType === 'touch' || el.contains(e.target)) return // kuklanın kendisi hover'ı bozmasın
-      const n = e.target.closest?.('[data-talk]')
-      if (n) {
-        leftAt = 0
-        if (n !== hovered) {
-          hovered = n
-          hoverAt = performance.now()
-        }
-      } else if (hovered && !leftAt) leftAt = performance.now()
+    // fare bir parçaya girince ya da kaydırınca altına parça gelince çağrılır
+    const hover = (n) => {
+      leftAt = 0
+      if (n === hovered) return
+      hovered = n
+      hoverAt = performance.now()
+      if (n === target && !talk) due = true
+      wake()
     }
-    addEventListener('pointerover', onOver)
+    const onMove = (e) => {
+      mouse = e.pointerType === 'touch' ? null : [e.clientX, e.clientY]
+      if (!mouse || el.contains(e.target)) return // kuklanın kendisi hover'ı bozmasın
+      const n = e.target.closest?.('[data-talk]')
+      if (n) hover(n)
+      else if (hovered && !leftAt) leftAt = performance.now()
+    }
+    const onLeave = () => {
+      mouse = null
+      if (hovered && !leftAt) leftAt = performance.now()
+    }
+    const onScroll = () => {
+      scrolledAt = performance.now()
+      rehit = true
+      wake()
+    }
+    const onResize = () => {
+      measure()
+      wake()
+    }
 
     pokeRef.current = () => {
       const list = pokesRef.current
@@ -110,70 +162,89 @@ export default function Puppet({ lines, label, pokes }) {
       poke++
       p.flip.animate?.([{ transform: `scaleX(${face})` }, { transform: `scaleX(${-face})`, offset: 0.5 }, { transform: `scaleX(${face})` }], { duration: 520, easing: 'ease-in-out' })
       paper.flap(0.25, true, 'puppet')
+      wake()
+    }
+    // dil değişti: yarım kalan cümleyi bırak, parçayı yeni dilde anlat
+    resetRef.current = () => {
+      hush()
+      said.clear()
+      due = true
+      wake()
     }
 
-    let bw = 0
-    const onResize = () => (bw = 0)
-    addEventListener('resize', onResize)
     let last = performance.now()
-    let raf = requestAnimationFrame(function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000)
+    let raf = 0
+    let timer = 0
+    const frame = (now) => {
+      raf = 0
+      const dt = clamp((now - last) / 1000, 0, 0.1)
       last = now
-      const h = size()
+
+      // sayfa farenin altından kaydı: üstünde durduğu parça değişmiş olabilir
+      if (rehit && now - hitAt > 80) {
+        rehit = false
+        hitAt = now
+        const n = mouse && document.elementFromPoint(...mouse)?.closest('[data-talk]')
+        if (n) hover(n)
+        else hovered = null
+      }
       const next = pick(now)
-      if (next !== target) target = next
+      if (next !== target) {
+        target = next
+        targetAt = now
+        due = true
+        hush()
+      }
 
       // where to stand: under the piece's middle, kept on screen
       let goal = x
+      let mid = x
       if (target) {
         const r = target.getBoundingClientRect()
+        mid = r.left + r.width / 2
         // phones: every piece is full width, so stand under its right quarter, clear of the text's start
-        goal = clamp(r.left + r.width * (innerWidth < 640 ? 0.8 : 0.5), W() + 8, innerWidth - W() - 8)
+        goal = clamp(innerWidth < 640 ? r.left + r.width * 0.8 : mid, half + 8, innerWidth - half - 8)
       }
       const dx = goal - x
-      if (still) {
-        x = goal
-        v = 0
-      } else {
+      if (still) x = goal
+      else {
         // walk: ease up to pace, slow down on arrival (a soft spring, never a snap)
         // varışa çok yakınsa dur: yayın küçük taşmaları onu ileri geri titretmesin
-        const pace = Math.abs(dx) < 6 ? 0 : Math.min(h * 2.2, Math.abs(dx) * 3.2) * Math.sign(dx)
+        const pace = Math.abs(dx) < 6 ? 0 : Math.min(h * 7, Math.abs(dx) * 7) * Math.sign(dx)
         // yön değişince eski yöne kaymaya devam etmesin, yerinde dönsün
         if (pace && v && Math.sign(pace) !== Math.sign(v)) v = 0
-        v += (pace - v) * Math.min(1, dt * 6)
+        v += (pace - v) * Math.min(1, dt * 12)
+        if (!pace && Math.abs(v) < 2) v = 0
         x += v * dt
       }
       const moving = Math.abs(v) > 14
+      const settled = now - scrolledAt > 120
 
-      // arrived and quiet: introduce the piece
-      if (target && !moving && Math.abs(dx) < 10 && (!talk || talk.key !== target.dataset.talk)) {
+      // all but there: introduce the piece. Mid-scroll he waits until the piece has held for a moment,
+      // and a line he was poked into saying gets finished first.
+      const near = still || Math.abs(dx) < 60
+      if (due && target && near && (settled || now - targetAt > 300) && (!talk || (talk.done && now - talk.done > 1200))) {
+        due = false
         const line = linesRef.current[target.dataset.talk]
         if (line) say(target.dataset.talk, line, now)
-      }
-      if (talk && !talk.key.startsWith('poke') && target && talk.key !== target.dataset.talk && moving) {
-        talk = null // walked away mid-line
-        text.current.textContent = ''
       }
 
       // typing and the mouth
       let mouth = false
-      if (talk && !still) {
-        const n = Math.min(talk.line.length, Math.floor((now - talk.t0) / 32))
-        text.current.textContent = talk.line.slice(0, n)
-        if (n < talk.line.length) mouth = VOWELS.test(talk.line[n] ?? '') && Math.floor(now / 70) % 3 !== 0
-        else if (!talk.done) talk.done = now
-      } else if (talk && still && !talk.done) talk.done = now
-      if (talk && talk.done && now - talk.done > DWELL + 2400) {
-        talk = null
-        text.current.textContent = ''
+      if (talk) {
+        const n = still ? talk.line.length : clamp(Math.floor((now - talk.t0) / 32), 0, talk.line.length)
+        type(talk.line.slice(0, n))
+        if (n < talk.line.length) mouth = VOWELS.test(talk.line[n]) && Math.floor(now / 70) % 3 !== 0
+        else if (!talk.done) {
+          talk.done = now
+          said.set(talk.key, now)
+        } else if (now - talk.done > DWELL + 2400) hush()
       }
-      if (talk) el.dataset.talking = ''
-      else delete el.dataset.talking
-      if (mouth) p.mouth.dataset.open = ''
-      else delete p.mouth.dataset.open
+      put('talking', !!talk, (on) => el.toggleAttribute('data-talking', on))
+      put('mouth', mouth, (on) => p.mouth.toggleAttribute('data-open', on))
 
       // the piece he presents lifts a little
-      const show = talk && !moving && target && talk.key === target.dataset.talk ? target : null
+      const show = talk && near && target && talk.key === target.dataset.talk ? target : null
       if (show !== presented) {
         if (presented) delete presented.dataset.presented
         if (show) show.dataset.presented = ''
@@ -182,11 +253,7 @@ export default function Puppet({ lines, label, pokes }) {
 
       // facing: the way he walks, else toward the piece he is talking about
       if (moving) face = Math.sign(v)
-      else if (target) {
-        const r = target.getBoundingClientRect()
-        const c = r.left + r.width / 2
-        if (Math.abs(c - x) > 30) face = Math.sign(c - x)
-      }
+      else if (Math.abs(mid - x) > 30) face = Math.sign(mid - x)
 
       // gait: the legs swing with the distance walked, so the feet never slide
       const amp = clamp(Math.abs(v) / (h * 0.9), 0, 1)
@@ -195,42 +262,54 @@ export default function Puppet({ lines, label, pokes }) {
       // a foot lands every half stride
       if (amp > 0.3 && Math.floor(phase / Math.PI) !== before) paper.step(Math.floor(phase / Math.PI) % 2, (x / innerWidth) * 2 - 1)
       const s = Math.sin(phase)
-      const legA = s * 26 * amp
-      const armA = -s * 16 * amp
+      const swing = -s * 16 * amp
       const bob = Math.abs(Math.cos(phase)) * 3 * amp
-      const breathe = still ? 0 : Math.sin(now / 900) * 0.6
-      const present = show ? -104 + Math.sin(now / 260) * 6 : armA
-      const nod = mouth ? 3 : talk && !talk.done ? Math.sin(now / 180) * 1.5 : breathe
+      const lift = show ? -104 + (still ? 0 : Math.sin(now / 260) * 6) : swing
+      arm = still || Math.abs(lift - arm) < 0.5 ? lift : arm + (lift - arm) * Math.min(1, dt * 14) // kol bir anda atlamasın
+      const nod = mouth ? 3 : talk && !talk.done && !still ? Math.sin(now / 180) * 1.5 : 0
 
-      el.style.transform = `translate3d(${(x - W()).toFixed(1)}px, ${(-bob).toFixed(1)}px, 0)`
-      el.style.setProperty('--face', face)
-      p.legL.setAttribute('transform', `rotate(${legA.toFixed(1)})`)
-      p.legR.setAttribute('transform', `rotate(${(-legA).toFixed(1)})`)
-      p.armF.setAttribute('transform', `rotate(${present.toFixed(1)})`)
-      p.armB.setAttribute('transform', `rotate(${(-armA).toFixed(1)})`)
-      p.head.setAttribute('transform', `rotate(${(nod + (moving ? face * 3 : 0)).toFixed(1)})`)
+      put('at', `translate3d(${(x - half).toFixed(1)}px, ${(-bob).toFixed(1)}px, 0)`, (t) => (el.style.transform = t))
+      put('face', face, (f) => el.style.setProperty('--face', f))
+      turn('legL', s * 26 * amp)
+      turn('legR', -s * 26 * amp)
+      turn('armF', arm)
+      turn('armB', -swing)
+      turn('head', nod + (moving ? face * 3 : 0))
 
       // keep the bubble on screen while he walks under it
-      const b = text.current.parentElement
-      if (!bw) bw = b.offsetWidth // its width is fixed in CSS; measured again after a resize
-      const left = clamp(x - bw / 2, 8, innerWidth - bw - 8) - (x - W())
-      b.style.left = `${left.toFixed(1)}px`
-      b.style.setProperty('--tail', `${(W() - left).toFixed(1)}px`)
+      const left = clamp(x - bw / 2, 8, innerWidth - bw - 8) - (x - half)
+      put('bubble', `${left.toFixed(1)}px`, (l) => (bubble.style.translate = l))
+      put('tail', `${(half - left).toFixed(1)}px`, (t) => bubble.style.setProperty('--tail', t))
 
-      raf = requestAnimationFrame(frame)
-    })
+      // yapacak iş yoksa her kare yerine saniyede iki kez bakar; fare, kaydırma ya da dokunuş hemen uyandırır
+      const busy = due || !settled || rehit || (hovered && hovered !== target) || (!still && (v !== 0 || talk || arm !== lift))
+      if (busy) raf = requestAnimationFrame(frame)
+      else timer = setTimeout(wake, 500)
+    }
+    function wake() {
+      clearTimeout(timer)
+      if (!raf) raf = requestAnimationFrame(frame)
+    }
+    wake()
+
+    const page = document.documentElement
+    addEventListener('pointermove', onMove, { passive: true })
+    page.addEventListener('pointerleave', onLeave)
+    addEventListener('scroll', onScroll, { passive: true })
+    addEventListener('resize', onResize)
 
     return () => {
       cancelAnimationFrame(raf)
-      removeEventListener('pointerover', onOver)
+      clearTimeout(timer)
+      removeEventListener('pointermove', onMove)
+      page.removeEventListener('pointerleave', onLeave)
+      removeEventListener('scroll', onScroll)
       removeEventListener('resize', onResize)
+      pokeRef.current = resetRef.current = () => {}
       if (presented) delete presented.dataset.presented
     }
   }, [])
 
-  const ref = (k) => (n) => {
-    parts.current[k] = n
-  }
   return (
     <div className="puppet" ref={root} style={{ transform: 'translate3d(-200px, 0, 0)' }}>
       <div className="puppet__bubble" aria-hidden="true">
@@ -238,7 +317,7 @@ export default function Puppet({ lines, label, pokes }) {
       </div>
       <p className="sr-only" aria-live="polite" ref={live} />
       <button type="button" className="puppet__body" aria-label={label} title={label} onClick={() => pokeRef.current()}>
-        <span className="puppet__flip" ref={ref('flip')}>
+        <span className="puppet__flip" data-part="flip">
           <svg viewBox="0 0 100 200" aria-hidden="true" focusable="false">
             <defs>
               <radialGradient id="pp-brass" cx="35%" cy="30%" r="75%">
@@ -250,20 +329,20 @@ export default function Puppet({ lines, label, pokes }) {
             <ellipse className="puppet__shadow" cx="50" cy="196" rx="30" ry="4" />
             {/* back leg and arm, behind the shirt */}
             <g transform="translate(57 126)">
-              <g ref={ref('legR')}>
+              <g data-part="legR">
                 <rect x="-6" y="-4" width="12" height="62" rx="3" style={{ fill: 'var(--denim-2)' }} />
                 <path d="M-6 56h12q8 0 8 8h-20Z" style={{ fill: 'var(--page-2)' }} />
               </g>
             </g>
             <g transform="translate(30 82)">
-              <g ref={ref('armB')}>
+              <g data-part="armB">
                 <rect x="-4.5" y="-2" width="9" height="42" rx="4.5" style={{ fill: 'var(--skin)' }} filter="url(#pc-lit)" />
                 <path d="M-7-6q7-3 14 0l1 16q-8 2-16 0Z" style={{ fill: 'var(--tee)' }} filter="url(#pc-lit)" />
                 <path d="M-7.6 9.6q7.6 2 15.2 0" stroke="var(--tee-2)" strokeWidth="1.6" fill="none" />
               </g>
             </g>
             <g transform="translate(43 126)">
-              <g ref={ref('legL')}>
+              <g data-part="legL">
                 <rect x="-6" y="-4" width="12" height="62" rx="3" style={{ fill: 'var(--denim)' }} filter="url(#pc-lit)" />
                 <path d="M-6 56h12q8 0 8 8h-20Z" style={{ fill: 'var(--core)' }} />
                 <path d="M-6 61h20" stroke="var(--rose)" strokeWidth="2" />
@@ -275,7 +354,7 @@ export default function Puppet({ lines, label, pokes }) {
             <path d="M33 118h34" stroke="var(--tee-2)" strokeWidth="3" />
             {/* head on a neck pin */}
             <g transform="translate(50 70)">
-              <g ref={ref('head')}>
+              <g data-part="head">
                 <g transform="translate(-50 -70)">
                   <path filter="url(#pc-lit)" style={{ fill: 'var(--skin)' }} d="M30 40q0-23 21-23t21 23v10q0 21-21 21T30 50Z" />
                   <path filter="url(#pc-lit)" style={{ fill: 'var(--hair)' }} d="M28 44q-4-20 9-26q6-9 19-7q17 3 18 28l-6-4q-3-8-11-10q-9-1-17 3q-8 4-12 16Z" />
@@ -294,7 +373,7 @@ export default function Puppet({ lines, label, pokes }) {
                   <circle cx="40" cy="53" r="3.4" style={{ fill: 'var(--rose)' }} opacity=".5" />
                   <circle cx="65" cy="53" r="3.4" style={{ fill: 'var(--rose)' }} opacity=".5" />
                   <path d="M45 55.5q8-4 16 0" stroke="var(--hair)" strokeWidth="3.2" strokeLinecap="round" fill="none" />
-                  <g className="puppet__mouth" ref={ref('mouth')}>
+                  <g className="puppet__mouth" data-part="mouth">
                     <path className="puppet__mouth-shut" d="M49 59.5h8" stroke="var(--ink)" strokeWidth="1.8" strokeLinecap="round" />
                     <ellipse className="puppet__mouth-open" cx="53" cy="60.5" rx="3.6" ry="3" style={{ fill: 'var(--ink-2)' }} />
                   </g>
@@ -304,7 +383,7 @@ export default function Puppet({ lines, label, pokes }) {
             </g>
             {/* front arm: it presents the piece he talks about */}
             <g transform="translate(70 82)">
-              <g ref={ref('armF')}>
+              <g data-part="armF">
                 <rect x="-4.5" y="-2" width="9" height="42" rx="4.5" style={{ fill: 'var(--skin)' }} filter="url(#pc-lit)" />
                 <path d="M-7-6q7-3 14 0l1 16q-8 2-16 0Z" style={{ fill: 'var(--tee)' }} filter="url(#pc-lit)" />
                 <path d="M-7.6 9.6q7.6 2 15.2 0" stroke="var(--tee-2)" strokeWidth="1.6" fill="none" />

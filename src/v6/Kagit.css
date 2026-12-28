@@ -369,7 +369,7 @@ html:has(.v6) { scrollbar-color: var(--wood-2) var(--page); }
 @media (max-width: 60rem) { .v6 { padding-left: 24px; } }
 
 /* Paper Servet, the puppet along the bottom edge (Puppet.jsx). */
-.v6 .puppet { position: fixed; left: 0; bottom: 2px; z-index: calc(var(--z-sticky) - 1); width: 90px; pointer-events: none; }
+.v6 .puppet { position: fixed; left: 0; bottom: 2px; z-index: calc(var(--z-sticky) - 1); width: 90px; pointer-events: none; will-change: transform; }
 .v6 .puppet__body { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
 .v6 .puppet__flip { display: block; transform: scaleX(var(--face, 1)); transition: transform 0.3s var(--ease-in-out); }
 .v6 .puppet__flip svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(2px 3px 2px color-mix(in oklab, var(--shade) 40%, transparent)); }
@@ -382,8 +382,8 @@ html:has(.v6) { scrollbar-color: var(--wood-2) var(--page); }
 .v6 .puppet__mouth-open { display: none; }
 .v6 .puppet__mouth[data-open] .puppet__mouth-open { display: inline; }
 .v6 .puppet__mouth[data-open] .puppet__mouth-shut { display: none; }
-.v6 .puppet__eyes { transform-box: fill-box; transform-origin: center; animation: v6-blink 5.5s infinite; }
-@keyframes v6-blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+.v6 .puppet__eyes { transform-box: fill-box; transform-origin: center; animation: v6-eyes 5.5s infinite; }
+@keyframes v6-eyes { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
 .v6 .puppet__bubble { position: absolute; left: 0; bottom: calc(100% + 12px); width: min(30ch, calc(100dvw - 16px)); min-height: 2.6em; padding: var(--space-sm) var(--space-md); border-radius: 3px 5px 4px 6px; background: var(--fibre), var(--page-2); box-shadow: var(--lit), var(--cutline), var(--contact), var(--cast); font-size: var(--text-sm); line-height: 1.4; transform-origin: var(--tail, 50%) 100%; scale: 0; transition: scale 0.35s var(--paper-up); }
 .v6 .puppet__bubble::after { content: ''; position: absolute; left: calc(var(--tail, 50%) - 8px); top: calc(100% - 1px); width: 16px; height: 10px; background: var(--page-2); clip-path: polygon(0 0, 100% 0, 40% 100%); }
 .v6 .puppet[data-talking] .puppet__bubble { scale: 1; }
