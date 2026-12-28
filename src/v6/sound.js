@@ -38,12 +38,6 @@ export const paper = {
   step(foot, pan = 0) {
     if (on && sfx.ctx) sfx.step({ surface: 'path', foot, pan })
   },
-  // a page dragged over the coil: a rising, crackling rustle that lands in a flap
-  turn() {
-    if (!on || !sfx.ctx) return
-    sfx._play(rustle(sfx.ctx.sampleRate), 0.5, 0.2, sfx.ctx.currentTime)
-    setTimeout(() => sfx.flap({ size: 1, up: false, key: 'page' }), 420)
-  },
   // the wax seal cracking: two dry clicks and a small thud
   crack() {
     if (!on || !sfx.ctx) return
@@ -51,7 +45,7 @@ export const paper = {
   },
 }
 
-// ---- two small synths of our own, mono Float32Arrays played through PaperSound's chain
+// ---- a small synth of our own, a mono Float32Array played through PaperSound's chain
 
 function rng(seed) {
   let a = seed >>> 0
@@ -61,29 +55,6 @@ function rng(seed) {
     t ^= t + Math.imul(t ^ (t >>> 7), 61 | t)
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
-}
-
-// noise, band-limited by a one-pole high pass then low pass, under an envelope and sparse crackle grains
-function rustle(sr) {
-  const n = Math.floor(sr * 0.55)
-  const out = new Float32Array(n)
-  const r = rng(Date.now())
-  let hp = 0
-  let lp = 0
-  let prev = 0
-  const ah = Math.exp((-2 * Math.PI * 900) / sr)
-  const al = Math.exp((-2 * Math.PI * 4200) / sr)
-  for (let i = 0; i < n; i++) {
-    const t = i / n
-    const x = r() * 2 - 1
-    hp = ah * (hp + x - prev)
-    prev = x
-    lp = al * lp + (1 - al) * hp
-    const env = Math.sin(Math.PI * Math.min(1, t * 1.25)) ** 1.6
-    const grain = r() < 0.004 ? 3 : 1 // a crinkle now and then
-    out[i] = lp * env * grain
-  }
-  return out
 }
 
 function clicks(sr) {

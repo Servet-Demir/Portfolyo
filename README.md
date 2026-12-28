@@ -6,7 +6,6 @@ Kişisel portfolyo sitem: [servetdemir.com](https://servetdemir.com). Spiralli b
 
 - Türkçe ve İngilizce içerik; dil tarayıcıdan seçilir, düğmeyle değişir.
 - Açılır kitap sahnesi, sürüklenebilir parçalar ve bölümleri anlatan kağıt kukla.
-- Defter sayfası gibi çevrilen bölüm geçişleri (View Transitions API).
 - Kapatılabilen kağıt sesleri.
 - Bir yıllık GitHub katkıları ve son hareketler, kendi Vercel fonksiyonumdan.
 - Azaltılmış hareket tercihine (`prefers-reduced-motion`) uyum.

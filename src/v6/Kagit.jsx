@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './Kagit.css'
-import { goTo, jumpTo, useSectionRoutes } from '../router'
+import { goTo, useSectionRoutes } from '../router'
 import { month, useLang } from '../lang'
 import { Icon, TechIcon } from '../icons'
 import { IconLink } from '../shared'
@@ -13,7 +13,7 @@ import Puppet from './Puppet'
 // spring when they come into view. The hero is a pop-up diorama of a desk in Ankara with a paper figure
 // in Servet's avatar colours; a pull tab turns the scene to evening; the contact section is an envelope.
 // All motion is CSS transitions keyed off attributes, so fast scrolling cannot queue anything.
-// Play: navigation turns the page over (View Transitions), cards bend toward the pointer, drag the
+// Play: cards bend toward the pointer, drag the
 // pieces on the desk (mouse or touch), click the laptop or the figure, break the envelope's wax seal,
 // soft paper sounds on every fold, leaves and a paper plane by day, fireflies by evening; the Konami
 // code folds the book shut and a paper plane flies out with a note.
@@ -52,7 +52,7 @@ function useRise(rootRef) {
       { rootMargin: '0px 0px -40px 0px', threshold: 0 },
     )
     el.querySelectorAll('.rise').forEach((r) => io.observe(r))
-    // a jump (page turn, anchor) can carry a card from below the window to above it without it ever
+    // a jump (deep link, anchor) can carry a card from below the window to above it without it ever
     // intersecting, so the observer never fires for it: stand those up as soon as they are above
     const sweep = () => {
       for (const r of el.querySelectorAll('.rise:not([data-up])')) {
@@ -94,24 +94,7 @@ function hop(hinge) {
   hinge.animate([{ transform: 'none' }, { transform: 'translateY(-14%)', offset: 0.4 }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.4,1)' })
 }
 
-// Navigation turns a page of the spiral notebook: the View Transitions API snapshots the page as it is,
-// jumps to the section, and the page turns on the coil at the left edge. Going on, the old page lifts
-// away over the new one; going back, the earlier page comes back over from the left. Browsers without
-// it, and reduced motion, scroll as usual.
-function turnTo(e, slug) {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return goTo(e, slug)
-  e.preventDefault()
-  const goal = slug ? document.getElementById(`s-${slug}`) : null
-  const ahead = (goal ? goal.getBoundingClientRect().top : -scrollY) > 0
-  paper.turn()
-  const html = document.documentElement
-  html.dataset.turn = ahead ? 'on' : 'back'
-  document.startViewTransition(() => jumpTo(slug)).finished.finally(() => delete html.dataset.turn)
-}
-
-// The notebook's coil down the left edge: wire loops through punched holes. It is its own view
-// transition layer, so it stays put while the pages turn on it.
+// The notebook's coil down the left edge: wire loops through punched holes.
 function Coil() {
   return (
     <div className="coil" aria-hidden="true">
@@ -595,14 +578,14 @@ function SoundToggle({ u }) {
 
 function Bar({ t, u, lang, setLang, active }) {
   const link = (slug, label) => (
-    <a className="tab" href={`/${slug}`} onClick={(e) => turnTo(e, slug)} aria-current={active === slug ? 'true' : undefined}>
+    <a className="tab" href={`/${slug}`} onClick={(e) => goTo(e, slug)} aria-current={active === slug ? 'true' : undefined}>
       {label}
     </a>
   )
   return (
     <header className="bar">
       <div className="container bar__in">
-        <a className="bar__mark" href="/" onClick={(e) => turnTo(e, '')}>
+        <a className="bar__mark" href="/" onClick={(e) => goTo(e, '')}>
           {t.profile.name}
         </a>
         <nav className="bar__nav" aria-label={lang === 'tr' ? 'Bölümler' : 'Sections'}>
@@ -642,7 +625,7 @@ function Hero({ t, u, foldRef }) {
             {after}
           </p>
           <div className="actions">
-            <a className="pbtn pbtn--primary" href="/projects" onClick={(e) => turnTo(e, 'projects')}>
+            <a className="pbtn pbtn--primary" href="/projects" onClick={(e) => goTo(e, 'projects')}>
               {t.hero.primary}
               <Icon name="arrowDown" size={18} />
             </a>
