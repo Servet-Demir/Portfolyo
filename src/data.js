@@ -19,7 +19,7 @@ const certUrls = {
 
 // Projects, in the order a recruiter should see them. Shared links; text per language below.
 const projectLinks = {
-  samedesk: { code: 'https://github.com/berkaycinar-dev/SameDesk', live: 'https://samedesk.vercel.app' },
+  samedesk: { code: 'https://github.com/berkaycinar-dev/SameDesk', live: 'https://samedesk.app' },
   ptsApi: { code: 'https://github.com/Servet-Demir/PTS-api' },
   ptsUi: { code: 'https://github.com/Servet-Demir/PTS-ui' },
 }
